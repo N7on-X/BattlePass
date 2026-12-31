@@ -1,243 +1,344 @@
-# Battle Pass Premium Rewards Configuration
+# Rewards of the Premium track, one entry per tier.
+# Admins can also set them in the game: /apass, then Edit rewards.
 #
-# Single item reward:
-#   level-X:
-#     material: DIAMOND
-#     amount: 5
+# One item:                        Several rewards in one tier:
+#   level-3:                         level-10:
+#     material: IRON_INGOT             items:
+#     amount: 16                         1:
+#     display: "16x Iron Ingot"            command: "@money 750"
+#                                          display: "$750"
+# Items can have display-name,           2:
+# lore, enchantments, unbreakable            material: DIAMOND
+# and custom-model-data.                     amount: 5
 #
-# Command reward:
-#   level-X:
-#     command: "eco give <player> 1000"
-#     display: "$1000"
-#
-# Multiple rewards in one level:
-#   level-X:
-#     items:
-#       reward1:
-#         material: DIAMOND
-#         amount: 5
-#       reward2:
-#         command: "kit vip <player>"
-#         display: "VIP Kit"
-#
-# <player> will be replaced with the player's name
+# A command runs in the console, with <player> as the player's name:
+#   command: "say <player> reached tier 5"
+# @money 500, @key rare 2 and @tag legend are shortcuts from reward-shortcuts in config.yml.
 
 level-1:
   items:
-    diamonds:
+    1:
+      command: "@money 1000"
+      display: "$1,000"
+    2:
       material: DIAMOND
-      amount: 8
-    money:
-      command: "eco give <player> 5000"
-      display: "$5000"
-    kit:
-      command: "kit premium <player>"
-      display: "Premium Kit"
+      amount: 5
+      display: "5x Diamond"
+
 level-2:
-  material: NETHERITE_INGOT
-  amount: 1
+  command: "@key common 2"
+  display: "2x Common Crate Keys"
+
 level-3:
   material: GOLDEN_APPLE
-  amount: 4
+  amount: 8
+  display: "8x Golden Apple"
+
 level-4:
-  material: ENCHANTED_GOLDEN_APPLE
-  amount: 1
+  command: "@money 500"
+  display: "$500"
+
 level-5:
   items:
-    beacon:
-      material: BEACON
-      amount: 1
-    money:
-      command: "eco give <player> 15000"
-      display: "$15,000"
+    1:
+      command: "@key rare 1"
+      display: "1x Rare Crate Key"
+    2:
+      command: "apass giveitem levelboost <player> 2"
+      display: "2x XP Elixir (+200 XP)"
+
 level-6:
-  material: ELYTRA
-  amount: 1
+  material: ENDER_PEARL
+  amount: 16
+  display: "16x Ender Pearl"
+
 level-7:
-  material: NETHER_STAR
-  amount: 2
-level-8:
-  material: DRAGON_HEAD
-  amount: 1
-level-9:
-  material: HEART_OF_THE_SEA
-  amount: 1
-level-10:
-  items:
-    totem:
-      material: TOTEM_OF_UNDYING
-      amount: 2
-    money:
-      command: "eco give <player> 25000"
-      display: "$25,000"
-    fly:
-      command: "lp user <player> permission set essentials.fly true"
-      display: "Fly Permission"
-    announce:
-      command: "say <player> has reached Battle Pass Level 10!"
-      display: "Server Announcement"
-level-11:
-  material: TRIDENT
-  amount: 1
-level-12:
-  material: DIAMOND_HELMET
-  amount: 1
-level-13:
-  material: DIAMOND_CHESTPLATE
-  amount: 1
-level-14:
-  material: DIAMOND_LEGGINGS
-  amount: 1
-level-15:
-  material: DIAMOND_BOOTS
-  amount: 1
-level-16:
-  material: NETHERITE_UPGRADE_SMITHING_TEMPLATE
-  amount: 1
-level-17:
-  material: DIAMOND_HORSE_ARMOR
-  amount: 1
-level-18:
-  material: ENCHANTED_BOOK
-  amount: 3
-level-19:
   material: EXPERIENCE_BOTTLE
   amount: 64
+  display: "64x Experience Bottle"
+
+level-8:
+  command: "@money 750"
+  display: "$750"
+
+level-9:
+  material: OBSIDIAN
+  amount: 32
+  display: "32x Obsidian"
+
+level-10:
+  items:
+    1:
+      command: "@tag grinder"
+      display: "Grinder Tag"
+    2:
+      material: DIAMOND_SWORD
+      amount: 1
+      display: "Aster Blade"
+      display-name: "&dAster Blade"
+      enchantments:
+        SHARPNESS: 4
+        UNBREAKING: 3
+
+level-11:
+  material: DIAMOND
+  amount: 10
+  display: "10x Diamond"
+
+level-12:
+  command: "@key common 3"
+  display: "3x Common Crate Keys"
+
+level-13:
+  command: "@money 1000"
+  display: "$1,000"
+
+level-14:
+  material: END_CRYSTAL
+  amount: 8
+  display: "8x End Crystal"
+
+level-15:
+  items:
+    1:
+      command: "@key rare 2"
+      display: "2x Rare Crate Keys"
+    2:
+      command: "apass giveitem coins <player> 10"
+      display: "10 Battle Coin Tokens"
+
+level-16:
+  material: GOLDEN_APPLE
+  amount: 12
+  display: "12x Golden Apple"
+
+level-17:
+  command: "@money 1000"
+  display: "$1,000"
+
+level-18:
+  material: IRON_BLOCK
+  amount: 16
+  display: "16x Iron Block"
+
+level-19:
+  command: "apass giveitem levelboost <player> 5"
+  display: "5x XP Elixir (+500 XP)"
+
 level-20:
   items:
-    dragonegg:
-      material: DRAGON_EGG
+    1:
+      material: DIAMOND_HELMET
       amount: 1
-    money:
-      command: "eco give <player> 50000"
-      display: "$50,000"
-    rank:
-      command: "lp user <player> parent add vip"
-      display: "VIP Rank"
-    crate:
-      command: "crate give <player> legendary 3"
-      display: "3x Legendary Crates"
+      display: "Aster Helmet"
+      display-name: "&dAster Helmet"
+      enchantments:
+        PROTECTION: 4
+        UNBREAKING: 3
+    2:
+      material: DIAMOND_BOOTS
+      amount: 1
+      display: "Aster Boots"
+      display-name: "&dAster Boots"
+      enchantments:
+        PROTECTION: 4
+        FEATHER_FALLING: 4
+        UNBREAKING: 3
+
 level-21:
-  material: NETHERITE_HELMET
-  amount: 1
+  command: "@money 1250"
+  display: "$1,250"
+
 level-22:
-  material: NETHERITE_CHESTPLATE
+  material: TOTEM_OF_UNDYING
   amount: 1
+  display: "1x Totem Of Undying"
+
 level-23:
-  material: NETHERITE_LEGGINGS
-  amount: 1
+  command: "@key rare 2"
+  display: "2x Rare Crate Keys"
+
 level-24:
-  material: NETHERITE_BOOTS
-  amount: 1
+  material: ENDER_PEARL
+  amount: 32
+  display: "32x Ender Pearl"
+
 level-25:
-  material: BEACON
-  amount: 2
+  items:
+    1:
+      command: "@tag warlord"
+      display: "Warlord Tag"
+    2:
+      command: "@money 2500"
+      display: "$2,500"
+    3:
+      command: "@key legendary 1"
+      display: "1x Legendary Crate Key"
+
 level-26:
-  material: NETHERITE_BOOTS
-  amount: 1
+  material: DIAMOND
+  amount: 16
+  display: "16x Diamond"
+
 level-27:
-  material: ANVIL
-  amount: 3
+  material: END_CRYSTAL
+  amount: 16
+  display: "16x End Crystal"
+
 level-28:
-  material: BREWING_STAND
-  amount: 3
+  command: "@money 1500"
+  display: "$1,500"
+
 level-29:
-  material: ENDER_CHEST
+  material: NETHERITE_SCRAP
   amount: 2
+  display: "2x Netherite Scrap"
+
 level-30:
-  material: SHULKER_BOX
-  amount: 1
+  items:
+    1:
+      material: DIAMOND_CHESTPLATE
+      amount: 1
+      display: "Aster Chestplate"
+      display-name: "&dAster Chestplate"
+      enchantments:
+        PROTECTION: 4
+        UNBREAKING: 3
+    2:
+      material: DIAMOND_LEGGINGS
+      amount: 1
+      display: "Aster Leggings"
+      display-name: "&dAster Leggings"
+      enchantments:
+        PROTECTION: 4
+        UNBREAKING: 3
+
 level-31:
-  material: CONDUIT
-  amount: 1
+  command: "@key rare 3"
+  display: "3x Rare Crate Keys"
+
 level-32:
-  material: MUSIC_DISC_PIGSTEP
-  amount: 1
+  material: GOLDEN_APPLE
+  amount: 24
+  display: "24x Golden Apple"
+
 level-33:
-  material: MUSIC_DISC_OTHERSIDE
-  amount: 1
+  command: "@money 2000"
+  display: "$2,000"
+
 level-34:
-  material: CREEPER_HEAD
-  amount: 1
+  material: SHULKER_BOX
+  amount: 2
+  display: "2x Shulker Box"
+
 level-35:
-  material: ZOMBIE_HEAD
-  amount: 1
+  items:
+    1:
+      command: "apass giveitem levelboost <player> 10"
+      display: "10x XP Elixir (+1000 XP)"
+    2:
+      command: "apass giveitem coins <player> 20"
+      display: "20 Battle Coin Tokens"
+
 level-36:
-  material: SKELETON_SKULL
-  amount: 1
+  material: DIAMOND_BLOCK
+  amount: 4
+  display: "4x Diamond Block"
+
 level-37:
-  material: WITHER_SKELETON_SKULL
-  amount: 3
-level-38:
-  material: NETHERITE_INGOT
-  amount: 3
-level-39:
-  material: NETHERITE_BLOCK
+  material: TOTEM_OF_UNDYING
   amount: 1
+  display: "1x Totem Of Undying"
+
+level-38:
+  command: "@money 2500"
+  display: "$2,500"
+
+level-39:
+  command: "@key legendary 1"
+  display: "1x Legendary Crate Key"
+
 level-40:
   items:
-    elytra:
-      material: ELYTRA
-      amount: 2
-    money:
-      command: "eco give <player> 75000"
-      display: "$75,000"
-    effect:
-      command: "effect give <player> minecraft:regeneration 7200 2"
-      display: "Regeneration II (2 hours)"
+    1:
+      command: "@tag legend"
+      display: "Legend Tag"
+    2:
+      material: NETHERITE_PICKAXE
+      amount: 1
+      display: "Aster Pickaxe"
+      display-name: "&dAster Pickaxe"
+      enchantments:
+        EFFICIENCY: 5
+        FORTUNE: 3
+        UNBREAKING: 3
+        MENDING: 1
+
 level-41:
-  material: DRAGON_BREATH
-  amount: 16
+  material: NETHERITE_SCRAP
+  amount: 4
+  display: "4x Netherite Scrap"
+
 level-42:
   material: END_CRYSTAL
-  amount: 4
-level-43:
-  material: CHORUS_FRUIT
   amount: 32
+  display: "32x End Crystal"
+
+level-43:
+  command: "@money 3000"
+  display: "$3,000"
+
 level-44:
-  material: TOTEM_OF_UNDYING
-  amount: 3
+  command: "@key rare 4"
+  display: "4x Rare Crate Keys"
+
 level-45:
-  material: NETHER_STAR
-  amount: 4
+  items:
+    1:
+      material: NETHERITE_INGOT
+      amount: 2
+      display: "2x Netherite Ingot"
+    2:
+      command: "@key legendary 1"
+      display: "1x Legendary Crate Key"
+
 level-46:
   material: ENCHANTED_GOLDEN_APPLE
-  amount: 3
+  amount: 1
+  display: "1x Enchanted Golden Apple"
+
 level-47:
-  material: NETHERITE_UPGRADE_SMITHING_TEMPLATE
-  amount: 3
+  command: "@money 4000"
+  display: "$4,000"
+
 level-48:
-  material: NETHERITE_SWORD
-  amount: 1
-level-49:
-  material: AMETHYST_BLOCK
-  amount: 8
-level-50:
-  material: DRAGON_EGG
+  material: TOTEM_OF_UNDYING
   amount: 2
-level-51:
-  material: ECHO_SHARD
-  amount: 8
-level-52:
-  material: SPYGLASS
-  amount: 1
-level-53:
-  material: RECOVERY_COMPASS
-  amount: 1
-level-54:
+  display: "2x Totem Of Undying"
+
+level-49:
+  command: "@key legendary 2"
+  display: "2x Legendary Crate Keys"
+
+level-50:
   items:
-    dragonegg:
-      material: DRAGON_EGG
-      amount: 3
-    money:
-      command: "eco give <player> 100000"
-      display: "$100,000"
-    rank:
-      command: "lp user <player> parent add legend"
-      display: "Legend Rank"
-    title:
-      command: "lp user <player> meta addprefix 100 \"&5[Legend] \""
-      display: "Legend Title"
-    announce:
-      command: "say <player> has become a LEGEND by completing the Premium Battle Pass!"
-      display: "Legendary Achievement"
+    1:
+      command: "@tag champion"
+      display: "Champion Tag"
+    2:
+      command: "@money 10000"
+      display: "$10,000"
+    3:
+      command: "@key legendary 3"
+      display: "3x Legendary Crate Keys"
+    4:
+      material: NETHERITE_SWORD
+      amount: 1
+      display: "Champion of the Aster"
+      display-name: "&5Champion of the Aster"
+      enchantments:
+        SHARPNESS: 5
+        LOOTING: 3
+        FIRE_ASPECT: 2
+        UNBREAKING: 3
+        MENDING: 1

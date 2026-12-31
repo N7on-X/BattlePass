@@ -4,15 +4,17 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>com.Lino</groupId>
-    <artifactId>BattlePass</artifactId>
-    <version>8.6.2</version>
+    <groupId>io.github.n7onx</groupId>
+    <artifactId>AsterPass</artifactId>
+    <version>1.0.0</version>
     <packaging>jar</packaging>
 
-    <name>BattlePass</name>
+    <name>AsterPass</name>
 
     <properties>
         <java.version>21</java.version>
+        <!-- Released builds are numbered (-b12), so servers can tell which one is newer. -->
+        <build.suffix></build.suffix>
         <server.api.groupId>org.spigotmc</server.api.groupId>
         <server.api.artifactId>spigot-api</server.api.artifactId>
         <server.api.version>1.21.11-R0.1-SNAPSHOT</server.api.version>
@@ -21,6 +23,7 @@
 
     <build>
         <defaultGoal>clean package</defaultGoal>
+        <finalName>${project.artifactId}-${project.version}${build.suffix}</finalName>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -81,6 +84,10 @@
             <name>Lumine Releases</name>
             <url>https://mvn.lumine.io/repository/maven-public/</url>
         </repository>
+        <repository>
+            <id>jitpack</id>
+            <url>https://jitpack.io</url>
+        </repository>
     </repositories>
 
     <dependencies>
@@ -115,6 +122,18 @@
             <artifactId>placeholderapi</artifactId>
             <version>2.11.6</version>
             <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.github.MilkBowl</groupId>
+            <artifactId>VaultAPI</artifactId>
+            <version>1.7.1</version>
+            <scope>provided</scope>
+            <exclusions>
+                <exclusion>
+                    <groupId>*</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <dependency>
             <groupId>io.lumine</groupId>

@@ -1,0 +1,61 @@
+name: Build AsterPass
+
+on:
+  push:
+    branches: ["master"]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Build
+        run: mvn -B clean package -Dbuild.suffix=-b${{ github.run_number }}
+
+      - name: Read version
+        id: version
+        run: echo "name=$(basename target/AsterPass-*.jar .jar | sed 's/^AsterPass-//')" >> "$GITHUB_OUTPUT"
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v5
+        with:
+          name: AsterPass-dev-${{ github.run_number }}
+          path: target/AsterPass-*.jar
+
+      # Servers with auto-update enabled install the latest release.
+      - name: Create Release
+        if: github.event_name == 'push'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.name }}
+          name: AsterPass ${{ steps.version.outputs.name }}
+          target_commitish: ${{ github.sha }}
+          make_latest: true
+          files: target/AsterPass-*.jar
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Check that servers can find the release
+        if: github.event_name == 'push'
+        run: |
+          url=$(grep -o 'https://api.github.com/repositories/[^"]*' src/main/java/io/github/n7onx/asterpass/Updater.java)
+          for attempt in 1 2 3 4 5; do
+            curl -sSfL "$url" | jq -e --arg tag "${{ steps.version.outputs.name }}" \
+              '.tag_name == $tag and (.assets[0].digest | startswith("sha256:"))' && exit 0
+            sleep 10
+          done
+          exit 1
