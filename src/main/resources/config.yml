@@ -5,7 +5,7 @@ season:
   # Reset type: MONTH_START (reset at beginning of month) or DURATION (reset after X days)
   reset-type: "DURATION"
   # Season duration in days (only used when reset-type is DURATION)
-  # Changes apply to the current season on /bp reload or restart, counted from its saved start date.
+  # Changes apply to the current season on /apass reload or restart, counted from its saved start date.
   duration: 30
   # Whether to reset battle coins when season ends
   reset-coins-on-season-end: true
@@ -16,6 +16,12 @@ season:
     enabled: false
     # How many seasons to cycle through (must match the number of folders in /seasons/)
     total-seasons: 3
+
+# Download new versions from github.com/N7on-X/AsterPass. They are installed at the next restart.
+auto-update:
+  enabled: true
+  # Minutes between checks, at least 10.
+  check-minutes: 30
 
 # Database configuration
 # type: SQLITE (default) or MYSQL

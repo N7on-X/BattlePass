@@ -1,9 +1,10 @@
-name: BattlePass
-version: '${project.version}'
-main: com.Lino.battlePass.BattlePass
+name: AsterPass
+version: '${project.version}${build.suffix}'
+main: io.github.n7onx.asterpass.AsterPass
 api-version: '1.21.11'
-author: Lino
-website: https://www.spigotmc.org/resources/battlepass.125992/
+description: Battle pass with daily quests, seasons and in-game editors
+authors: [N7on-X, Lino]
+website: https://github.com/N7on-X/AsterPass
 license: MIT
 softdepend: [PlaceholderAPI, MythicMobs]
 
@@ -14,17 +15,17 @@ libraries:
   - org.slf4j:slf4j-simple:2.0.9
 
 commands:
-  battlepass:
-    description: Open the BattlePass GUI or manage battle pass system
-    usage: /battlepass [help|reload|addpremium|removepremium|addxp|removexp|addcoins|removecoins] [player] [amount]
-    aliases: [bp, pass]
-    permission: battlepass.use
+  asterpass:
+    description: Open the battle pass or manage it
+    usage: /apass [help|reload|addpremium|removepremium|addxp|removexp|addcoins|removecoins] [player] [amount]
+    aliases: [apass, battlepass, bp, pass]
+    permission: asterpass.use
     permission-message: You don't have permission to use this command!
 
 permissions:
-  battlepass.use:
-    description: Allows use of /battlepass command
+  asterpass.use:
+    description: Allows use of /apass
     default: true
-  battlepass.admin:
-    description: Access to admin commands (reload, addpremium, removepremium)
+  asterpass.admin:
+    description: Access to admin commands and in-game editors
     default: op

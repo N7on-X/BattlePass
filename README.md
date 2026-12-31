@@ -1,31 +1,12 @@
-# ⚔️ BattlePass - Minecraft Battle Pass Plugin for Paper & Spigot (1.21.11–26.3)
+# AsterPass
 
-BattlePass adds daily quests, seasonal progression, Free and Premium reward tracks, and Battle Coins to your Minecraft Java server. Create missions and rewards through in-game editors, with optional PlaceholderAPI and MythicMobs support.
+A battle pass plugin for Paper and Spigot: daily quests, seasons with Free and Premium rewards, Battle Coins, a shop and in-game editors.
 
-**[Download the latest JAR](https://github.com/lino9999/BattlePass/releases/latest)** · [Report a bug](https://github.com/lino9999/BattlePass/issues)
+**[Download](https://github.com/N7on-X/AsterPass/releases/latest)** · [Report a bug](https://github.com/N7on-X/AsterPass/issues)
 
-![Java](https://img.shields.io/badge/Java-21%20%2F%2025-orange) ![Spigot](https://img.shields.io/badge/Minecraft-1.21.11%E2%80%9326.3-yellow) ![License](https://img.shields.io/badge/License-MIT-blue)
+AsterPass is a fork of [BattlePass](https://github.com/lino9999/BattlePass) by Lino (MIT).
 
----
-
-<div align="center">
-
-### Support the Project
-
-BattlePass is free and open source, and it is developed and maintained in my spare time.
-If this plugin saves you time or helps your server grow, consider buying me a coffee.
-Every donation keeps the updates coming and helps me invest even more time into new features.
-
-[![Buy Me A Coffee](https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20coffee&slug=lino9999&button_colour=FFDD00&font_colour=000000&font_family=Poppins&outline_colour=000000&coffee_colour=ffffff)](https://buymeacoffee.com/lino9999)
-
-</div>
-
----
-
-## 🌟 Why Choose BattlePass?
-**BattlePass** gives server admins in-game editors for missions and rewards, SQLite or MySQL storage, and optional integrations with plugins such as **MythicMobs**.
-
-### 🔥 Key Features
+## Features
 
 * **🏆 Seasonal Progression System**
     * Fully customizable tier system (default 54 levels) with optional per-level XP multiplier (`experience.xp-multiplier`) and cap (`experience.max-xp-per-level`).
@@ -55,8 +36,8 @@ Every donation keeps the updates coming and helps me invest even more time into 
     * Top 10 payouts, delivery interval, and rewards are fully configurable.
 
 * **Custom Items & XP Events**
-    * **Premium Voucher**, **Battle Coin Token**, **Experience Elixir** and **XP Event Beacon** items, obtainable via `/bp giveitem` or as rewards.
-    * **Server-wide XP events** (`/bp event 2x 1h`) with a live bossbar countdown for all players.
+    * **Premium Voucher**, **Battle Coin Token**, **Experience Elixir** and **XP Event Beacon** items, obtainable via `/apass giveitem` or as rewards.
+    * **Server-wide XP events** (`/apass event 2x 1h`) with a live bossbar countdown for all players.
 
 * **Daily Rewards**
     * Players claim a free XP bonus once per day from the Battle Pass menu.
@@ -78,27 +59,32 @@ Every donation keeps the updates coming and helps me invest even more time into 
 
 ## 📥 Installation
 
-Supports Spigot and available Paper releases from Minecraft Java 1.21.11 through 26.3. Use Java 21 on 1.21.11 and Java 25 on 26.x. Paper has no published 26.1 build; its 26.1.1 build is alpha.
+Runs on Paper and Spigot 1.21.11 and newer. Minecraft 26.1 and newer need Java 25. Folia is not supported.
 
-1.  Download `BattlePass-8.6.2.jar` from the latest [GitHub release](https://github.com/lino9999/BattlePass/releases/latest). Choose the JAR under **Assets**, rather than the source-code ZIP.
-2.  Drop it into your server's `/plugins/` folder.
-3.  (Optional) Install **PlaceholderAPI** for placeholders.
-4.  Restart your server.
-5.  Enjoy! Config files (`config.yml`, `missions.yml`, `shop.yml`) will generate automatically.
+1. Download the jar from the [latest release](https://github.com/N7on-X/AsterPass/releases/latest) and put it in `plugins/`.
+2. (Optional) Install **PlaceholderAPI** and **MythicMobs**.
+3. Restart the server, then open the menu with `/apass`.
 
-### Updating an existing server
+### Updates
 
-1. Stop the server and back up `plugins/BattlePass/` and its database (including the MySQL database if used).
-2. Replace the old BattlePass JAR in `plugins/` with the new one, keeping only one BattlePass JAR installed.
-3. Keep your existing configuration and data files, then start the server and check the startup log.
+Every change merged into `master` is published as a release. Servers check for a new one at startup and every 30 minutes, download it, and install it at their next restart. Your settings are kept. To update by hand instead, set `auto-update.enabled: false` in `config.yml`.
+
+### Coming from BattlePass
+
+1. Stop the server and back up `plugins/BattlePass/` (and the MySQL database, if you use one).
+2. Remove the BattlePass jar and add the AsterPass jar.
+3. Rename the folder `plugins/BattlePass` to `plugins/AsterPass`, then start the server.
+4. Player progress, rewards and items already handed out carry over. To see `/apass` in the help messages, delete `messages.yml` before starting (skip this if you edited it).
+
+Permissions are now `asterpass.use` and `asterpass.admin`, and placeholders start with `%asterpass_`.
 
 Golden apple and block missions accept names entered through the editor more reliably. Use `BREAK_BLOCK` for breaking blocks and `PLACE_BLOCK` for placement; `MINE_BLOCK` remains limited to ores. New blocks are available only on server versions that include them.
 
-When reporting a problem, include the Minecraft version, Paper/Spigot build, BattlePass version, relevant mission settings and any error log. Remove passwords and other private information before sharing configuration.
+When reporting a problem, include the Minecraft version, Paper/Spigot build, AsterPass version, relevant mission settings and any error log. Remove passwords and other private information before sharing configuration.
 
 ### Build from source
 
-Use Java 21 and Maven, then run `mvn clean package`. The build runs the regression tests and produces `target/BattlePass-8.6.2.jar`. The release version is defined in `pom.xml`; Maven also writes it into the packaged `plugin.yml`.
+Use Java 21 and Maven, then run `mvn clean package`. The build runs the regression tests and produces the jar in `target/`. The release version is defined in `pom.xml`; Maven also writes it into the packaged `plugin.yml`.
 
 Existing databases are migrated automatically at startup. If MySQL reports an `ALTER` permission error, grant the plugin's database account permission to update its tables before restarting.
 
@@ -106,26 +92,28 @@ Existing databases are migrated automatically at startup. If MySQL reports an `A
 
 ## 🎮 Commands & Permissions
 
+`/asterpass`, `/battlepass`, `/bp` and `/pass` work too, unless another plugin uses them.
+
 | Command | Permission | Description |
 | :--- | :--- | :--- |
-| `/bp` or `/battlepass` | `battlepass.use` | Opens the main Battle Pass menu. |
-| `/bp help` | `battlepass.use` | Shows the help menu. |
-| `/bp giveitem <type> <player> <amount>` | `battlepass.admin` | Give special items (premium, coins, levelboost, xpevent). |
-| `/bp addpremium <player>` | `battlepass.admin` | Force unlock Premium Pass for a player. |
-| `/bp removepremium <player>` | `battlepass.admin` | Remove the Premium Pass from a player. |
-| `/bp addxp <player> <amount>` | `battlepass.admin` | Give XP to a player. |
-| `/bp removexp <player> <amount>` | `battlepass.admin` | Remove XP from a player. |
-| `/bp addcoins <player> <amount>` | `battlepass.admin` | Give Battle Coins to a player. |
-| `/bp removecoins <player> <amount>` | `battlepass.admin` | Remove Battle Coins from a player. |
-| `/bp reset season` | `battlepass.admin` | Force reset the entire season progress. |
-| `/bp reset missions` | `battlepass.admin` | Force generate new daily missions. |
-| `/bp resetplayer <name>` | `battlepass.admin` | Reset battle pass progress for a player. |
-| `/bp excludefromtop <player>` | `battlepass.admin` | Hide a player from the leaderboard. |
-| `/bp includetop <player>` | `battlepass.admin` | Show a player in the leaderboard again. |
-| `/bp event <multiplier> <duration>` | `battlepass.admin` | Start a server-wide XP event (e.g. `/bp event 2x 1h`). |
-| `/bp stopevent` | `battlepass.admin` | Stop the active XP event. |
-| `/bp edit rewards season <number>` | `battlepass.admin` | Edit the rewards of a specific season (season rotation). |
-| `/bp reload` | `battlepass.admin` | Reloads all configuration files. |
+| `/apass` | `asterpass.use` | Opens the main Battle Pass menu. |
+| `/apass help` | `asterpass.use` | Shows the help menu. |
+| `/apass giveitem <type> <player> <amount>` | `asterpass.admin` | Give special items (premium, coins, levelboost, xpevent). |
+| `/apass addpremium <player>` | `asterpass.admin` | Force unlock Premium Pass for a player. |
+| `/apass removepremium <player>` | `asterpass.admin` | Remove the Premium Pass from a player. |
+| `/apass addxp <player> <amount>` | `asterpass.admin` | Give XP to a player. |
+| `/apass removexp <player> <amount>` | `asterpass.admin` | Remove XP from a player. |
+| `/apass addcoins <player> <amount>` | `asterpass.admin` | Give Battle Coins to a player. |
+| `/apass removecoins <player> <amount>` | `asterpass.admin` | Remove Battle Coins from a player. |
+| `/apass reset season` | `asterpass.admin` | Force reset the entire season progress. |
+| `/apass reset missions` | `asterpass.admin` | Force generate new daily missions. |
+| `/apass resetplayer <name>` | `asterpass.admin` | Reset battle pass progress for a player. |
+| `/apass excludefromtop <player>` | `asterpass.admin` | Hide a player from the leaderboard. |
+| `/apass includetop <player>` | `asterpass.admin` | Show a player in the leaderboard again. |
+| `/apass event <multiplier> <duration>` | `asterpass.admin` | Start a server-wide XP event (e.g. `/apass event 2x 1h`). |
+| `/apass stopevent` | `asterpass.admin` | Stop the active XP event. |
+| `/apass edit rewards season <number>` | `asterpass.admin` | Edit the rewards of a specific season (season rotation). |
+| `/apass reload` | `asterpass.admin` | Reloads all configuration files. |
 
 ---
 
@@ -133,27 +121,19 @@ Existing databases are migrated automatically at startup. If MySQL reports an `A
 
 Add these to your scoreboard or tablist!
 
-* `%battlepass_level%` - Player's current tier.
-* `%battlepass_xp_progress%` - Formatted XP (e.g., 50/200).
-* `%battlepass_premium_status%` - Returns "Active" or "Inactive".
-* `%battlepass_season_time%` - Time remaining in the current season.
-* `%battlepass_coins%` - Current Battle Coins balance.
-* `%battlepass_daily_reward_available%` - Check if daily reward is ready ("Yes"/"No").
-* `%battlepass_current_season%` - Current season number (season rotation).
-* `%battlepass_xp_event_multiplier%` - Active XP event multiplier (e.g., "2x").
+* `%asterpass_level%` - Player's current tier.
+* `%asterpass_xp_progress%` - Formatted XP (e.g., 50/200).
+* `%asterpass_premium_status%` - Returns "Active" or "Inactive".
+* `%asterpass_season_time%` - Time remaining in the current season.
+* `%asterpass_coins%` - Current Battle Coins balance.
+* `%asterpass_daily_reward_available%` - Check if daily reward is ready ("Yes"/"No").
+* `%asterpass_current_season%` - Current season number (season rotation).
+* `%asterpass_xp_event_multiplier%` - Active XP event multiplier (e.g., "2x").
 
 See [Placeholders.md](Placeholders.md) for the full list.
 
 ---
 
-## 📸 Screenshots
+## License
 
-<img width="927" height="352" alt="image" src="https://github.com/user-attachments/assets/1ed73a90-6776-4746-a52a-7c57d4389cf9" />
-
-
----
-
-<div align="center">
-  <p>Made with ❤️ by Lino</p>
-  <p>Found a bug? Report it in the Issues tab!</p>
-</div>
+[MIT](LICENSE). Original work by Lino (lino9999).

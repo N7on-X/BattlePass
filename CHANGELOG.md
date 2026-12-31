@@ -1,5 +1,12 @@
 # Changelog
 
+## AsterPass 1.0.0
+
+- Forked from BattlePass 8.6.2 and renamed: plugin, folder, permissions (`asterpass.*`) and placeholders (`%asterpass_...%`). The command is `/apass`; `/bp` and `/battlepass` still work.
+- Servers now download new releases from GitHub and install them at their next restart.
+
+Entries below are from BattlePass.
+
 ## Unreleased
 
 ### Food mission targets
