@@ -40,7 +40,7 @@ class WeeklyMissionsTest {
         PlayerData player = new PlayerData(java.util.UUID.randomUUID());
         assertTrue(weekly.weeks().get(0).missions().get(0).isAvailableTo(player));
         assertFalse(weekly.weeks().get(1).missions().get(0).isAvailableTo(player));
-        player.hasPremium = true;
+        player.premiumGranted = true;
         assertTrue(weekly.weeks().get(1).missions().get(0).isAvailableTo(player));
         assertTrue(warnings.isEmpty());
     }

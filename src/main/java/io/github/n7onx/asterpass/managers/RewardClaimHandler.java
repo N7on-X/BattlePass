@@ -38,7 +38,7 @@ final class RewardClaimHandler {
         for (int level = 1; level <= data.level && !full; level++) {
             for (boolean isPremium : new boolean[] {false, true}) {
                 List<Reward> rewards = (isPremium ? premium : free).get(level);
-                if (rewards == null || rewards.isEmpty() || isPremium && !data.hasPremium
+                if (rewards == null || rewards.isEmpty() || isPremium && !data.hasPremium()
                         || (isPremium ? data.claimedPremiumRewards : data.claimedFreeRewards).contains(level)) continue;
                 if (player.getInventory().firstEmpty() < 0) { full = true; break; }
                 if (claim(player, data, rewards, level, isPremium, saved, true)) claimed++;
@@ -79,7 +79,7 @@ final class RewardClaimHandler {
             player.sendMessage(messages.getPrefix() + messages.getMessage("messages.data-loading"));
             return false;
         }
-        if (level < 1 || data.level < level || (isPremium && !data.hasPremium) || rewards == null || rewards.isEmpty()) {
+        if (level < 1 || data.level < level || (isPremium && !data.hasPremium()) || rewards == null || rewards.isEmpty()) {
             player.sendMessage(messages.getPrefix() + messages.getMessage("messages.rewards.cannot-claim"));
             return false;
         }

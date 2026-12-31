@@ -89,7 +89,7 @@ public class BattlePassExpansion extends PlaceholderExpansion {
         if (identifier.startsWith("mission_") && !identifier.startsWith("mission_progress_") && !identifier.startsWith("mission_status_")) return "";
         boolean personal = switch (identifier) {
             case "level", "xp", "xp_needed", "xp_progress", "xp_percentage", "total_levels", "premium",
-                    "premium_status", "coins", "battlecoins", "available_rewards", "daily_reward_time",
+                    "premium_time", "premium_status", "coins", "battlecoins", "available_rewards", "daily_reward_time",
                     "daily_reward_available", "completed_missions", "missions_progress", "weekly_progress" -> true;
             default -> identifier.startsWith("mission_progress_") || identifier.startsWith("mission_status_");
         };
@@ -104,8 +104,9 @@ public class BattlePassExpansion extends PlaceholderExpansion {
             case "xp_progress" -> data.xp + "/" + plugin.getConfigManager().getXpForLevel(data.level);
             case "xp_percentage" -> String.valueOf((long) data.xp * 100 / Math.max(1, plugin.getConfigManager().getXpForLevel(data.level)));
             case "total_levels" -> String.valueOf(data.totalLevels);
-            case "premium" -> data.hasPremium ? "Yes" : "No";
-            case "premium_status" -> data.hasPremium ? "Active" : "Inactive";
+            case "premium" -> data.hasPremium() ? "Yes" : "No";
+            case "premium_time" -> plugin.getPremiumAccess().timeLeft(data);
+            case "premium_status" -> data.hasPremium() ? "Active" : "Inactive";
             case "coins", "battlecoins" -> String.valueOf(data.battleCoins);
             case "available_rewards" -> player.isOnline() ? String.valueOf(plugin.getRewardManager().countAvailableRewards(data)) : "0";
             case "daily_reward_time" -> plugin.getMissionManager().getTimeUntilDailyReward(data.lastDailyReward);

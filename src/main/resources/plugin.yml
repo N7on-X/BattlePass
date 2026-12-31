@@ -26,6 +26,9 @@ permissions:
   asterpass.use:
     description: Allows use of /apass
     default: true
+  asterpass.premium:
+    description: Includes the Premium pass for as long as a player has it
+    default: false
   asterpass.admin:
     description: Access to admin commands and in-game editors
     default: op

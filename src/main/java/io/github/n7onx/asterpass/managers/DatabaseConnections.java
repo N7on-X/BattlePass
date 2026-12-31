@@ -130,6 +130,7 @@ final class DatabaseConnections {
                         "last_notification INTEGER DEFAULT 0," +
                         "total_levels INTEGER DEFAULT 0," +
                         "has_premium INTEGER DEFAULT 0," +
+                        "premium_until BIGINT DEFAULT 0," +
                         "last_daily_reward BIGINT DEFAULT 0," +
                         "battle_coins INTEGER DEFAULT 0," +
                         "exclude_from_top INTEGER DEFAULT 0)"
@@ -176,6 +177,7 @@ final class DatabaseConnections {
                         "date TEXT)"
                 );
 
+                DatabaseSchema.ensureColumns(conn, prefix + "players", Map.of("premium_until", "BIGINT DEFAULT 0"));
                 DatabaseSchema.ensureColumns(conn, prefix + "season_data", Map.of(
                         "start_date", "TEXT", "next_coins_distribution", "TEXT", "mission_cycle_start", "TEXT",
                         "season_transition_id", "TEXT", "pending_rotation_season", "INTEGER"));

@@ -17,7 +17,7 @@ public final class HomeMenu extends Menu {
         button("quests", () -> click(() -> menus.openMissionsGUI(player)), values);
         if (plugin.getConfigManager().isShopEnabled()) button("shop", () -> click(() -> menus.openShopGUI(player)), values);
         button("leaderboard", () -> click(() -> menus.openLeaderboardGUI(player)), values);
-        buttonAt("premium", data.hasPremium ? "premium.active" : "premium", () -> click(() -> menus.openPremiumMenu(player, false)), values);
+        buttonAt("premium", data.hasPremium() ? "premium.active" : "premium", () -> click(() -> menus.openPremiumMenu(player, false)), values);
 
         boolean available = DailyRewardCooldown.isAvailable(data.lastDailyReward, System.currentTimeMillis());
         buttonAt("daily-reward", available ? "daily-reward" : "daily-reward.cooldown", () -> {

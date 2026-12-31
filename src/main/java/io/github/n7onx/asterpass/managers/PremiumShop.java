@@ -40,12 +40,12 @@ public class PremiumShop {
     public boolean buy(Player player, double confirmedPrice) {
         PlayerData data = plugin.getPlayerDataManager().getPlayerData(player.getUniqueId());
         if (data == null || plugin.getMissionManager().isProgressPaused()) return refuse(player, "messages.data-loading");
-        if (data.hasPremium) return refuse(player, "messages.items.already-have-premium");
+        if (data.hasPremium()) return refuse(player, "messages.items.already-have-premium");
         if (!isOpen() || price() != confirmedPrice) return refuse(player, "messages.premium.not-for-sale");
         if (!money.withdraw(player, confirmedPrice)) {
             return refuse(player, "messages.premium.not-enough-money", "%price%", formattedPrice(), "%balance%", formattedBalance(player));
         }
-        data.hasPremium = true;
+        plugin.getPremiumAccess().grant(data);
         plugin.getPlayerDataManager().markForSave(player.getUniqueId());
         plugin.getPlayerDataManager().savePlayer(player.getUniqueId());
         plugin.getLogger().info(player.getName() + " bought the Premium pass for " + formattedPrice() + ".");

@@ -15,6 +15,7 @@ Make sure you have PlaceholderAPI installed on your server. The AsterPass plugin
 
 ### Premium Status
 - `%asterpass_premium%` - Shows "Yes" or "No"
+- `%asterpass_premium_time%` - Time left on Premium
 - `%asterpass_premium_status%` - Shows "Active" or "Inactive"
 
 ### Currency

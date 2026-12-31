@@ -53,7 +53,8 @@ final class PlayerDataRepository {
                             data.level = rs.getInt("level");
                             data.lastNotification = rs.getInt("last_notification");
                             data.totalLevels = rs.getInt("total_levels");
-                            data.hasPremium = rs.getInt("has_premium") == 1;
+                            data.premiumGranted = rs.getInt("has_premium") == 1;
+                            data.premiumUntil = rs.getLong("premium_until");
                             data.lastDailyReward = rs.getLong("last_daily_reward");
                             data.battleCoins = rs.getInt("battle_coins");
                             data.excludeFromTop = rs.getInt("exclude_from_top") == 1;
@@ -139,7 +140,7 @@ final class PlayerDataRepository {
 
     public CompletableFuture<Boolean> savePlayerData(UUID uuid, PlayerData data) {
         return CompletableFuture.supplyAsync(() -> {
-            String updateSql = "UPDATE " + connections.getPrefix() + "players SET xp=?, level=?, claimed_free=?, claimed_premium=?, last_notification=?, total_levels=?, has_premium=?, last_daily_reward=?, battle_coins=?, exclude_from_top=? WHERE uuid=?";
+            String updateSql = "UPDATE " + connections.getPrefix() + "players SET xp=?, level=?, claimed_free=?, claimed_premium=?, last_notification=?, total_levels=?, has_premium=?, last_daily_reward=?, battle_coins=?, exclude_from_top=?, premium_until=? WHERE uuid=?";
             String missionSql = connections.isMySQL()
                     ? "INSERT INTO " + connections.getPrefix() + "missions (uuid, mission, progress, date) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE progress = VALUES(progress)"
                     : "INSERT OR REPLACE INTO " + connections.getPrefix() + "missions (uuid, mission, progress, date) VALUES (?, ?, ?, ?)";
@@ -158,11 +159,12 @@ final class PlayerDataRepository {
                         ps.setString(4, data.claimedPremiumRewards.stream().map(String::valueOf).collect(Collectors.joining(",")));
                         ps.setInt(5, data.lastNotification);
                         ps.setInt(6, data.totalLevels);
-                        ps.setInt(7, data.hasPremium ? 1 : 0);
+                        ps.setInt(7, data.premiumGranted ? 1 : 0);
                         ps.setLong(8, data.lastDailyReward);
                         ps.setInt(9, data.battleCoins);
                         ps.setInt(10, data.excludeFromTop ? 1 : 0);
-                        ps.setString(11, uuid.toString());
+                        ps.setLong(11, data.premiumUntil);
+                        ps.setString(12, uuid.toString());
                         ps.executeUpdate();
                     }
 
@@ -277,8 +279,11 @@ final class PlayerDataRepository {
 
     void resetOnConnection(Connection connection, boolean resetCoins) throws SQLException {
         try (Statement statement = connection.createStatement()) {
-            statement.executeUpdate("UPDATE " + connections.getPrefix() + "players SET xp = 0, level = 1, claimed_free = '', claimed_premium = '', has_premium = 0, last_daily_reward = 0"
+            statement.executeUpdate("UPDATE " + connections.getPrefix() + "players SET xp = 0, level = 1, claimed_free = '', claimed_premium = '', last_daily_reward = 0"
                     + (resetCoins ? ", battle_coins = 0" : ""));
+            // Premium that was given for a number of days goes on in the new season.
+            statement.executeUpdate("UPDATE " + connections.getPrefix() + "players SET has_premium = 0, premium_until = 0 "
+                    + "WHERE premium_until IS NULL OR premium_until <= " + System.currentTimeMillis());
             statement.executeUpdate("DELETE FROM " + connections.getPrefix() + "missions");
             statement.executeUpdate("DELETE FROM " + connections.getPrefix() + "daily_missions");
         }

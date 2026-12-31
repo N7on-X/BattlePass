@@ -47,6 +47,7 @@ public class AsterPass extends JavaPlugin {
     private final Money money = new Money();
     private MenuConfig menuConfig;
     private PremiumShop premiumShop;
+    private final PremiumAccess premiumAccess = new PremiumAccess(this);
     private DailyRewardClaims dailyRewardClaims;
 
     @Override
@@ -146,6 +147,7 @@ public class AsterPass extends JavaPlugin {
         getCommand("asterpass").setTabCompleter(new BattlePassTabCompleter());
         periodicTask = new BattlePassTask(this);
         periodicTask.runTaskTimer(this, 6000L, 1200L);
+        getServer().getScheduler().runTaskTimer(this, premiumAccess::refreshAll, 20L, 20L);
         restoreCoinsDistributionTask();
         registerPlaceholders();
         updater.start();
@@ -301,6 +303,10 @@ public class AsterPass extends JavaPlugin {
 
     public MenuConfig getMenuConfig() {
         return menuConfig;
+    }
+
+    public PremiumAccess getPremiumAccess() {
+        return premiumAccess;
     }
 
     public PremiumShop getPremiumShop() {

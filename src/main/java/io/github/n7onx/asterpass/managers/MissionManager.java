@@ -513,6 +513,10 @@ public class MissionManager {
         return resetHandler.getTimeUntilReset();
     }
 
+    public String formatTimeLeft(long millis) {
+        return resetHandler.formatTimeLeft(millis);
+    }
+
     public String getTimeUntilSeasonEnd() {
         return resetHandler.getTimeUntilSeasonEnd();
     }

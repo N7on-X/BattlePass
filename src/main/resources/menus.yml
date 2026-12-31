@@ -20,7 +20,7 @@
 #         command: "spawn"
 #
 # Values for the texts of home, rewards, premium-info, shop and extra buttons:
-#   %player% %tier% %max_tier% %xp% %xp_needed% %bar% %premium% %coins% %rewards% %season_time% %daily_time%
+#   %player% %tier% %max_tier% %xp% %xp_needed% %bar% %premium% %premium_time% %coins% %rewards% %season_time% %daily_time%
 
 # The glass that fills the menus. "frame" lists the slots it covers in a menu, or says ALL.
 frame:
@@ -88,6 +88,7 @@ home:
         - "&fnew rewards every season!"
         - ""
         - "&d◆ &fYour pass: %premium%"
+        - "&d◆ &fPremium left: %premium_time%"
         - "&d◆ &fTier: %tier%&7/%max_tier%"
         - "&d◆ %bar% &f%xp%&7/%xp_needed% XP"
         - "&d◆ &fSeason ends in: %season_time%"
@@ -517,10 +518,8 @@ premium:
       - "&fBuy the &bPremium pass"
       - "&fto unlock its rewards!"
       - ""
-      - "&fThe pass &bresets &fwith"
-      - "&fevery season."
-      - ""
       - "&6Buy Premium:"
+      - "&b◆ &fLasts: &b%length%"
       - "&b◆ &fPrice: &b%price%"
       - "&b◆ &fYou have: %balance%"
       - ""
@@ -533,7 +532,7 @@ premium:
     lore:
       - "&8Battle pass"
       - ""
-      - "&a◆ &fSeason ends in: %season_time%"
+      - "&a◆ &fTime left: %premium_time%"
   # Shown when premium.store-link is set in config.yml
   store:
     slot: 16
@@ -551,7 +550,7 @@ premium:
     material: LIME_CONCRETE
     name: "&a&lPAY %price%"
     lore:
-      - "&fUnlocks Premium for this season."
+      - "&fUnlocks Premium: %length%."
   cancel:
     slot: 16
     material: RED_CONCRETE

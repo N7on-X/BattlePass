@@ -33,6 +33,7 @@ class PremiumShopTest {
         when(plugin.getMessageManager()).thenReturn(mock(MessageManager.class));
         when(plugin.getPlayerDataManager()).thenReturn(players);
         when(plugin.getMissionManager()).thenReturn(missions);
+        when(plugin.getPremiumAccess()).thenReturn(new PremiumAccess(plugin));
         when(player.getUniqueId()).thenReturn(data.uuid);
         when(players.getPlayerData(data.uuid)).thenReturn(data);
         when(money.isAvailable()).thenReturn(true);
@@ -43,10 +44,12 @@ class PremiumShopTest {
     @Test
     void chargesOnceAndSaves() {
         assertTrue(shop.buy(player, 100));
-        assertTrue(data.hasPremium);
+        assertTrue(data.hasPremium());
         assertFalse(shop.buy(player, 100));
         verify(money, times(1)).withdraw(player, 100);
         verify(players).savePlayer(data.uuid);
+        long days = Math.round((data.premiumUntil - System.currentTimeMillis()) / 86_400_000.0);
+        assertEquals(30, days);
     }
 
     @Test
@@ -55,14 +58,14 @@ class PremiumShopTest {
         when(missions.isProgressPaused()).thenReturn(true);
         assertFalse(shop.buy(player, 100));
         verify(money, never()).withdraw(any(), anyDouble());
-        assertFalse(data.hasPremium);
+        assertFalse(data.hasPremium());
     }
 
     @Test
     void givesNothingWithoutEnoughMoney() {
         when(money.withdraw(any(), anyDouble())).thenReturn(false);
         assertFalse(shop.buy(player, 100));
-        assertFalse(data.hasPremium);
+        assertFalse(data.hasPremium());
         verify(players, never()).markForSave(any());
     }
 }

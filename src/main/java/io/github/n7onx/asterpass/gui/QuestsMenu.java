@@ -31,7 +31,7 @@ public final class QuestsMenu extends Menu {
             quests("quest-slots", quests.stream().filter(quest -> !quest.premium).toList(), missions.getTimeUntilSeasonEnd());
             quests("premium-quest-slots", premium, missions.getTimeUntilSeasonEnd());
             if (!premium.isEmpty()) {
-                button("premium-info", data.hasPremium ? null
+                button("premium-info", data.hasPremium() ? null
                         : () -> click(() -> plugin.getGuiManager().openPremiumMenu(player, false)), playerValues());
             }
         }

@@ -88,7 +88,7 @@ public class RewardManager {
             }
         }
 
-        if (data.hasPremium) {
+        if (data.hasPremium()) {
             for (int level : premiumRewardsByLevel.keySet()) {
                 if (data.level >= level && !data.claimedPremiumRewards.contains(level)) {
                     count++;

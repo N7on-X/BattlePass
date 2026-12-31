@@ -70,6 +70,7 @@ messages:
     change-failed: "&cCould not change Premium for %target%. Please try again."
     not-for-sale: "&cPremium cannot be bought right now, or its price has changed."
     not-enough-money: "&cYou need %price% for Premium. You have %balance%."
+    expired: "&eYour Premium pass has ended. &7Get it again with &f/apass premium"
     store: "&fGet Premium here: &b%link%"
 
   xp:
@@ -180,6 +181,10 @@ items:
       - "&7Return to Battle Pass"
 
 time:
+  premium-days: "%days% days"
+  until-season-end: "until the season ends"
+  premium-by-permission: "included in your rank"
+  no-premium: "not active"
   days-hours: "%days%d %hours%h"
   hours-minutes: "%hours%h %minutes%m"
   day: "day"

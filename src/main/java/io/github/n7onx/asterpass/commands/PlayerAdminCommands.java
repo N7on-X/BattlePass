@@ -88,7 +88,8 @@ final class PlayerAdminCommands {
         }
         String change = add ? "given" : "removed";
         plugin.getPlayerDataManager().editPlayer(target.getUniqueId(), data -> {
-            data.hasPremium = add;
+            if (add) plugin.getPremiumAccess().grant(data);
+            else data.removePremium();
             sender.sendMessage(plugin.getMessageManager().getPrefix() +
                     plugin.getMessageManager().getMessage("messages.premium." + change + "-sender", "%target%", args[1]));
             Player receiver = Bukkit.getPlayer(target.getUniqueId());

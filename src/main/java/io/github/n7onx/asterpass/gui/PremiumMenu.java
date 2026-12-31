@@ -14,9 +14,10 @@ public final class PremiumMenu extends Menu {
         GuiManager menus = plugin.getGuiManager();
         PremiumShop shop = plugin.getPremiumShop();
         Object[] values = {"%price%", shop.formattedPrice(), "%balance%", shop.formattedBalance(player), "%link%", shop.storeLink(),
+                "%length%", plugin.getPremiumAccess().length(), "%premium_time%", plugin.getPremiumAccess().timeLeft(data),
                 "%season_time%", plugin.getMissionManager().getTimeUntilSeasonEnd()};
 
-        if (data.hasPremium) {
+        if (data.hasPremium()) {
             button("owned", null, values);
         } else if (confirm) {
             double price = shop.price();

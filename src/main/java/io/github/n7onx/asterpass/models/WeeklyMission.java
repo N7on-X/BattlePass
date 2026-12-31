@@ -24,7 +24,7 @@ public final class WeeklyMission extends Mission {
 
     @Override
     public boolean isAvailableTo(PlayerData data) {
-        return !premium || data.hasPremium;
+        return !premium || data.hasPremium();
     }
 
     @Override

@@ -66,7 +66,11 @@ experience:
 
 # Premium pass
 # Your store can hand it out with this console command: apass addpremium <player>
+# Players with the permission asterpass.premium have Premium for as long as they have the permission.
 premium:
+  # Days Premium lasts from the moment a player buys or gets it, also into the next season.
+  # Getting it again with the console command adds the days. 0 = until the season ends.
+  duration-days: 30
   buy-with-money:
     # Lets players buy Premium in the menu with in-game money. Needs Vault and an economy plugin.
     enabled: true

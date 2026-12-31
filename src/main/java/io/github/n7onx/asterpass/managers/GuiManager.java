@@ -81,6 +81,7 @@ public class GuiManager {
                     messageManager.getMessage("messages.data-loading"));
             return false;
         }
+        plugin.getPremiumAccess().refresh(player);
         return true;
     }
 

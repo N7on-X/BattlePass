@@ -56,14 +56,14 @@ final class CustomItemRedemptions {
             return;
         }
 
-        if (data.hasPremium) {
+        if (data.hasPremium()) {
             player.sendMessage(plugin.getMessageManager().getPrefix() +
                     plugin.getMessageManager().getMessage("messages.items.already-have-premium"));
             player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
             return;
         }
 
-        data.hasPremium = true;
+        plugin.getPremiumAccess().grant(data);
         plugin.getPlayerDataManager().markForSave(player.getUniqueId());
 
         consumeHeldItem(event, player, item);

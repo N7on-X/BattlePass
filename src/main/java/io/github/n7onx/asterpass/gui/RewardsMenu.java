@@ -44,7 +44,7 @@ public final class RewardsMenu extends Menu {
             if (ready()) plugin.getRewardManager().claimAll(player, plugin.getPlayerDataManager().getPlayerData(player.getUniqueId()));
             menus.openBattlePassGUI(player, page);
         }, values);
-        if (!data.hasPremium) button("get-premium", () -> click(() -> menus.openPremiumMenu(player, false)), values);
+        if (!data.hasPremium()) button("get-premium", () -> click(() -> menus.openPremiumMenu(player, false)), values);
         backButton();
     }
 
@@ -68,7 +68,7 @@ public final class RewardsMenu extends Menu {
 
         Set<Integer> claimed = premium ? data.claimedPremiumRewards : data.claimedFreeRewards;
         String state = claimed.contains(tier) ? "claimed"
-                : premium && !data.hasPremium ? "needs-premium"
+                : premium && !data.hasPremium() ? "needs-premium"
                 : data.level < tier ? "locked" : "available";
         Object[] values = {"%tier%", tier, "%track%", config.text(premium ? "premium-name" : "free-name"),
                 "%rewards%", rewards.stream().map(reward -> reward.displayName).toList()};

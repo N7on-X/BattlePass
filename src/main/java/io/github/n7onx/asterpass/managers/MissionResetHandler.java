@@ -173,7 +173,11 @@ public class MissionResetHandler {
 
     /** Days and hours left, or hours and minutes on the last day. */
     String timeUntil(LocalDateTime deadline) {
-        long minutes = Math.max(0, ChronoUnit.MINUTES.between(LocalDateTime.now(), deadline));
+        return formatTimeLeft(ChronoUnit.MILLIS.between(LocalDateTime.now(), deadline));
+    }
+
+    String formatTimeLeft(long millis) {
+        long minutes = Math.max(0, millis / 60_000);
         MessageManager messages = plugin.getMessageManager();
         return minutes >= 24 * 60
                 ? messages.getMessage("time.days-hours", "%days%", String.valueOf(minutes / (24 * 60)),

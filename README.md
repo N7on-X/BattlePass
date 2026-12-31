@@ -88,7 +88,9 @@ The crates are called `common`, `rare` and `legendary`; the tags `survivor`, `gr
 * **In-game money**: players buy it in the Premium menu. Set the price under `premium.buy-with-money` in `config.yml`, or switch it off there.
 * **Store**: let your store run `apass addpremium <player>` in the console. It works while the player is offline, as long as they have joined before. Put your store's address in `premium.store-link` to show a button for it.
 
-Premium ends with the season.
+* **LuckPerms**: give a rank `asterpass.premium` and its players have Premium for as long as they have the permission: `/lp group vip permission set asterpass.premium true`. A group with the permission `*` has it too.
+
+Premium lasts 30 days from the moment a player gets it, also into the next season. Change this under `premium.duration-days` in `config.yml`; `0` ends it with the season.
 
 ### Updates
 
@@ -151,6 +153,7 @@ Add these to your scoreboard or tablist!
 * `%asterpass_level%` - Player's current tier.
 * `%asterpass_xp_progress%` - Formatted XP (e.g., 50/200).
 * `%asterpass_premium_status%` - Returns "Active" or "Inactive".
+* `%asterpass_premium_time%` - Time left on Premium.
 * `%asterpass_season_time%` - Time remaining in the current season.
 * `%asterpass_coins%` - Current Battle Coins balance.
 * `%asterpass_daily_reward_available%` - Check if daily reward is ready ("Yes"/"No").

@@ -166,6 +166,26 @@ class DatabaseSeasonDataTest {
         assertTrue(database.loadPlayerData(uuid).get(5, TimeUnit.SECONDS).weeklyProgress.isEmpty());
     }
 
+    @Test
+    void onlyPremiumWithTimeLeftGoesOnInTheNextSeason() throws Exception {
+        startDatabase();
+        long now = System.currentTimeMillis();
+        long[] until = {0, now - 1000, now + 86_400_000L};
+        UUID[] players = {UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID()};
+        for (int i = 0; i < 3; i++) {
+            PlayerData data = database.loadPlayerData(players[i]).get(5, TimeUnit.SECONDS);
+            data.premiumGranted = true;
+            data.premiumUntil = until[i];
+            assertTrue(database.savePlayerData(players[i], data).get(5, TimeUnit.SECONDS));
+        }
+        database.resetSeason().get(5, TimeUnit.SECONDS);
+        assertFalse(database.loadPlayerData(players[0]).get(5, TimeUnit.SECONDS).premiumGranted);
+        assertFalse(database.loadPlayerData(players[1]).get(5, TimeUnit.SECONDS).premiumGranted);
+        PlayerData kept = database.loadPlayerData(players[2]).get(5, TimeUnit.SECONDS);
+        assertTrue(kept.hasPremium());
+        assertEquals(until[2], kept.premiumUntil);
+    }
+
     private void startDatabase() throws Exception {
         database = new DatabaseManager(plugin);
         database.initialize().get(5, TimeUnit.SECONDS);
