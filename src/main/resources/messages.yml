@@ -43,6 +43,7 @@ messages:
     header: "<gradient:#FFD93D:#FF6B6B>⚡ BATTLE PASS COMMANDS ⚡</gradient>"
     battlepass: "<gradient:#4ECDC4:#45B7D1>/apass</gradient> &7- Open the Battle Pass GUI"
     help: "<gradient:#4ECDC4:#45B7D1>/apass help</gradient> &7- Show this help menu"
+    menus: "<gradient:#4ECDC4:#45B7D1>/apass <rewards|quests|shop|top|premium></gradient> &7- Open one of the menus"
     reload: "<gradient:#4ECDC4:#45B7D1>/apass reload</gradient> &7- Reload the configuration"
     reset-season: "<gradient:#4ECDC4:#45B7D1>/apass reset season</gradient> &7- Force reset the season"
     reset-missions: "<gradient:#4ECDC4:#45B7D1>/apass reset missions</gradient> &7- Force reset daily missions"
@@ -66,6 +67,10 @@ messages:
     removed-sender: "<gradient:#FF6B6B:#FF0000>✗</gradient> Premium pass removed from %target%"
     removed-target: "<gradient:#FF6B6B:#FF0000>Your Premium Battle Pass has been removed!</gradient>"
     required: "<gradient:#FF0000:#FF6B6B>⚠ You need the Premium Pass to claim this reward!</gradient>"
+    change-failed: "&cCould not change Premium for %target%. Please try again."
+    not-for-sale: "&cPremium cannot be bought right now, or its price has changed."
+    not-enough-money: "&cYou need %price% for Premium. You have %balance%."
+    store: "&fGet Premium here: &b%link%"
 
   xp:
     added-sender: "<gradient:#00FF88:#00D4FF>✓</gradient> Added <gradient:#FFD93D:#FF6B6B>%amount% XP</gradient> to %target%"
@@ -90,6 +95,7 @@ messages:
     actionbar-completed: "<gradient:#00FF88:#45B7D1>✓ COMPLETED:</gradient> &a&l%mission%"
     actionbar-prefix: "&7[&6Progress&7]"
     not-found: "<gradient:#FF6B6B:#FF0000>✗ Mission not found!</gradient>"
+    week-open: "<gradient:#4ECDC4:#45B7D1>New weekly quests:</gradient> &f%week% &7is open. See them with &f/apass quests"
 
   season:
     archive-unavailable: "&cCould not load this season's rewards. Check the server log."
@@ -116,6 +122,10 @@ messages:
     item-reward-dropped: "&7• &f%amount%x <gradient:#4ECDC4:#45B7D1>%item%</gradient> <gradient:#FFD93D:#FF6B6B>(Dropped on ground)</gradient>"
     command-reward: "&7• <gradient:#FFD93D:#FF6B6B>%reward%</gradient>"
     already-claimed-error: "<gradient:#FF6B6B:#FF0000>✗ This reward has already been redeemed! If you believe this is an error, please contact our staff.</gradient>"
+    not-set-up: "&cThis reward is not set up yet. Please tell an admin. You can still claim it later."
+    all-claimed: "<gradient:#00FF88:#45B7D1>✓ Claimed the rewards of %amount% tier(s)!</gradient>"
+    nothing-to-claim: "&7You have no rewards to claim right now."
+    inventory-full: "&eYour inventory is full. Make some space and claim again."
 
   daily-reward:
     claimed: "<gradient:#00FF88:#45B7D1>✓ Daily Reward Claimed!</gradient> &fYou received <gradient:#FFD93D:#FF6B6B>%amount% XP</gradient>"
@@ -163,237 +173,11 @@ messages:
     xp-event-activated: "<gradient:#FFD700:#FF4500>XP EVENT!</gradient> <gradient:#4ECDC4:#45B7D1>%player%</gradient> &fhas activated a <gradient:#FFD93D:#FF6B6B>2x XP Event</gradient> for <gradient:#4ECDC4:#45B7D1>%duration%</gradient>!"
     xp-event-already-active: "<gradient:#FF6B6B:#FF0000>An XP event is already active!</gradient>"
 
-gui:
-  battlepass: "<gradient:#FF6B6B:#4ECDC4>⚡ BATTLE PASS</gradient> &8- &7Page %page%"
-  missions: "<gradient:#4ECDC4:#45B7D1>Daily Missions</gradient>"
-  leaderboard: "<gradient:#FFD93D:#FF6B6B>Battle Pass Leaderboard</gradient>"
-  shop: "<gradient:#FFD93D:#FF6B6B>Battle Pass Shop</gradient>"
-
 items:
-  progress:
-    name: "<gradient:#FFD93D:#FF6B6B>⭐ Your Progress</gradient>"
-    # Translatable line shown below the season countdown. Use %current_season% as placeholder.
-    current-season: "&8▸ &7Current Season: <gradient:#FFD93D:#FF6B6B>%current_season%</gradient>"
-    lore:
-      - "&7"
-      - "&8▸ &7Level: <gradient:#4ECDC4:#45B7D1>%level%</gradient>&7/<gradient:#4ECDC4:#45B7D1>%max_level%</gradient>"
-      - "&8▸ &7XP: <gradient:#FFD93D:#FF6B6B>%xp%</gradient>&7/<gradient:#FFD93D:#FF6B6B>%xp_needed%</gradient>"
-      - "&7"
-      - "&8▸ &7Premium Pass: %premium_status%"
-      - "&8▸ &7Season Ends: <gradient:#FF6B6B:#FFD93D>%season_time%</gradient>"
-      - "&7"
-      - "&7Complete missions to earn XP"
-      - "&7and unlock amazing rewards!"
-
-  premium-status:
-    active: "<gradient:#00FF88:#45B7D1>✓ ACTIVE</gradient>"
-    inactive: "<gradient:#FF6B6B:#FF0000>✗ INACTIVE</gradient>"
-
-  separator:
-    name: " "
-
-  previous-page:
-    name: "<gradient:#4ECDC4:#45B7D1>← Previous Page</gradient>"
-    lore:
-      - "&7Click to go to page %page%"
-
-  next-page:
-    name: "<gradient:#4ECDC4:#45B7D1>Next Page →</gradient>"
-    lore:
-      - "&7Click to go to page %page%"
-
-  missions-button:
-    name: "<gradient:#4ECDC4:#45B7D1>Daily Missions</gradient>"
-    lore:
-      - "&7"
-      - "&7Complete daily missions"
-      - "&7to earn bonus XP!"
-      - "&7"
-      - "&8▸ &7Resets in: <gradient:#FFD93D:#FF6B6B>%reset_time%</gradient>"
-      - "&7"
-      - "<gradient:#4ECDC4:#45B7D1>▶ CLICK TO VIEW</gradient>"
-
-  leaderboard-button:
-    name: "<gradient:#FFD93D:#FF6B6B>Leaderboard</gradient>"
-    lore:
-      - "&7"
-      - "&7View the top 10 players"
-      - "&7with highest battle pass levels!"
-      - "&7"
-      - "&8▸ &7Next Coins: <gradient:#FFD93D:#FF6B6B>%coins_time%</gradient>"
-      - "&7"
-      - "<gradient:#FFD93D:#FF6B6B>▶ CLICK TO VIEW</gradient>"
-
-  shop-button:
-    name: "<gradient:#FFD93D:#FF6B6B>Battle Pass Shop</gradient>"
-    lore:
-      - "&7"
-      - "&7Spend your Battle Coins on"
-      - "&7exclusive rewards and items!"
-      - "&7"
-      - "&8▸ &7Your Coins: <gradient:#FFD93D:#FF6B6B>%coins%</gradient>"
-      - "&7"
-      - "<gradient:#FFD93D:#FF6B6B>▶ CLICK TO OPEN</gradient>"
-
-  daily-reward:
-    name: "<gradient:#FFD93D:#FF6B6B>☀ Daily Reward</gradient>"
-    lore-available:
-      - "&7"
-      - "&7Claim your daily XP bonus!"
-      - "&7"
-      - "&8▸ &7Reward: <gradient:#FFD93D:#FF6B6B>%xp% XP</gradient>"
-      - "&7"
-      - "<gradient:#00FF88:#45B7D1>▶ CLICK TO CLAIM!</gradient>"
-    lore-cooldown:
-      - "&7"
-      - "&7You have already claimed"
-      - "&7your daily reward!"
-      - "&7"
-      - "&8▸ &7Reward: <gradient:#FFD93D:#FF6B6B>%xp% XP</gradient>"
-      - "&8▸ &7Next claim: <gradient:#FF6B6B:#FF0000>%time%</gradient>"
-      - "&7"
-      - "<gradient:#FF6B6B:#FF0000>⏰ ON COOLDOWN</gradient>"
-
-  reward-available:
-    name: "<gradient:#00FF88:#45B7D1>✓ Level %level% Reward</gradient>"
-    lore-header:
-      - "&7"
-      - "<gradient:#4ECDC4:#45B7D1>▼ Rewards ▼</gradient>"
-    lore-footer:
-      - "&7"
-      - "&8▸ &7Required Level: <gradient:#FFD93D:#FF6B6B>%level%</gradient>"
-      - "&7"
-      - "<gradient:#00FF88:#45B7D1>▶ CLICK TO CLAIM!</gradient>"
-
-  reward-claimed:
-    name: "&8Level %level% Reward"
-    lore-header:
-      - "&7"
-      - "&8▼ Rewards ▼"
-    lore-footer:
-      - "&7"
-      - "&8▸ &7Required Level: &8%level%"
-      - "&7"
-      - "&8✓ ALREADY CLAIMED"
-
-  reward-premium-locked:
-    name: "<gradient:#FFD93D:#FF6B6B>Level %level% Premium Reward</gradient>"
-    lore-header:
-      - "&7"
-      - "<gradient:#FFD93D:#FF6B6B>▼ Rewards ▼</gradient>"
-    lore-footer:
-      - "&7"
-      - "&8▸ &7Required Level: <gradient:#FFD93D:#FF6B6B>%level%</gradient>"
-      - "&7"
-      - "<gradient:#FFD93D:#FF6B6B>⭐ PREMIUM ONLY</gradient>"
-
-  reward-level-locked:
-    name: "<gradient:#FF6B6B:#FF0000>Level %level% Reward</gradient>"
-    lore-header:
-      - "&7"
-      - "&8▼ Rewards ▼"
-    lore-footer:
-      - "&7"
-      - "&8▸ &7Required Level: <gradient:#FF6B6B:#FF0000>%level%</gradient>"
-      - "&7"
-      - "<gradient:#FF6B6B:#FF0000>LOCKED</gradient>"
-
-  mission-timer:
-    name: "<gradient:#4ECDC4:#45B7D1>⏰ Time Until Reset</gradient>"
-    lore:
-      - "&7"
-      - "&7Missions reset in:"
-      - "<gradient:#FFD93D:#FF6B6B>%reset_time%</gradient>"
-      - "&7"
-      - "&7Complete missions before"
-      - "&7they reset to earn XP!"
-
-  mission-completed:
-    name: "<gradient:#00FF88:#45B7D1>✓ %mission%</gradient>"
-    lore:
-      - "&7"
-      - "&8▸ &7Progress: <gradient:#00FF88:#45B7D1>%progress%/%required%</gradient>"
-      - "&8▸ &7Reward: <gradient:#FFD93D:#FF6B6B>%reward_xp% XP</gradient>"
-      - "&7"
-      - "&8▸ &7Resets in: <gradient:#FFD93D:#FF6B6B>%reset_time%</gradient>"
-      - "&7"
-      - "<gradient:#00FF88:#45B7D1>✓ COMPLETED</gradient>"
-
-  mission-in-progress:
-    name: "&c&l %mission%"
-    lore:
-      - "&7"
-      - "&8▸ &7Progress: <gradient:#FFE66D:#FF6B6B>%progress%/%required%</gradient>"
-      - "&8▸ &7Reward: <gradient:#FFD93D:#FF6B6B>%reward_xp% XP</gradient>"
-      - "&7"
-      - "&8▸ &7Resets in: <gradient:#FFD93D:#FF6B6B>%reset_time%</gradient>"
-      - "&7"
-      - "<gradient:#FFE66D:#FF6B6B>⚡ IN PROGRESS</gradient>"
-
-  leaderboard-title:
-    name: "<gradient:#FFD93D:#FF6B6B>Top 10 Players</gradient>"
-    lore:
-      - "&7"
-      - "&8▸ &7Season ends: <gradient:#FFD93D:#FF6B6B>%season_time%</gradient>"
-      - "&8▸ &7Next coins: <gradient:#4ECDC4:#45B7D1>%coins_time%</gradient>"
-      - "&7"
-      - "&7Compete for the top spots"
-      - "&7and earn Battle Coins daily!"
-
-  leaderboard-player:
-    name: "%rank% <gradient:#4ECDC4:#45B7D1>%player%</gradient>"
-    lore:
-      - "&7"
-      - "&8▸ &7Level: <gradient:#4ECDC4:#45B7D1>%level%</gradient>"
-      - "&8▸ &7Total Levels: <gradient:#FFD93D:#FF6B6B>%total_levels%</gradient>"
-      - "&8▸ &7XP: <gradient:#4ECDC4:#45B7D1>%xp%</gradient>"
-      - "&8▸ &7Battle Coins: <gradient:#FFD93D:#FF6B6B>%coins%</gradient>"
-      - "&7"
-      - "%status%"
-
-  leaderboard-rank:
-    first: "<gradient:#FFD700:#FFA500>#1</gradient>"
-    second: "<gradient:#C0C0C0:#808080>#2</gradient>"
-    third: "<gradient:#CD7F32:#8B4513>#3</gradient>"
-    other: "&7#%rank%"
-
-  leaderboard-status:
-    you: "<gradient:#00FF88:#45B7D1>★ THIS IS YOU! ★</gradient>"
-    other: "&7Keep grinding to beat them!"
-
-  coins-info:
-    name: "<gradient:#FFD93D:#FF6B6B>Battle Coins Info</gradient>"
-    lore:
-      - "&7"
-      - "&7Battle Coins are special currency"
-      - "&7awarded to top players daily!"
-      - "&7"
-      - "<gradient:#4ECDC4:#45B7D1>▼ How to earn ▼</gradient>"
-      - "&7• Be in the top 10 leaderboard"
-      - "&7• #1 gets 10 coins"
-      - "&7• #2 gets 9 coins"
-      - "&7• ... and so on"
-      - "&7"
-      - "<gradient:#FFD93D:#FF6B6B>▼ What they're for ▼</gradient>"
-      - "&7• Purchase exclusive items"
-      - "&7• Get special perks"
-      - "&7• Show off your dedication!"
-      - "&7"
-      - "&8▸ &7Next distribution: <gradient:#FFD93D:#FF6B6B>%time%</gradient>"
-
   back-button:
     name: "<gradient:#FF6B6B:#FF0000>← Back</gradient>"
     lore:
       - "&7Return to Battle Pass"
-
-  shop-balance:
-    name: "<gradient:#FFD93D:#FF6B6B>Your Balance</gradient>"
-    lore:
-      - "&7"
-      - "&8▸ &7Battle Coins: <gradient:#FFD93D:#FF6B6B>%coins%</gradient>"
-      - "&7"
-      - "&7Earn more by staying"
-      - "&7in the top 10!"
 
 time:
   days-hours: "%days%d %hours%h"
@@ -405,29 +189,3 @@ time:
   minute: "minute"
   minutes: "minutes"
   available-now: "<gradient:#00FF88:#45B7D1>Available now!</gradient>"
-
-reward-types:
-  free: "<gradient:#4ECDC4:#45B7D1>Free</gradient>"
-  premium: "<gradient:#FFD93D:#FF6B6B>Premium</gradient>"
-
-reward-level-locked:
-  name: "<gradient:#FF6B6B:#FF0000>Level %level% Reward</gradient>"
-  lore-header:
-    - "&7"
-    - "&8▼ Rewards ▼"
-  lore-footer:
-    - "&7"
-    - "&8▸ &7Required Level: <gradient:#FF6B6B:#FF0000>%level%</gradient>"
-    - "&7"
-    - "<gradient:#FF6B6B:#FF0000>LOCKED</gradient>"
-
-reward-claimed:
-  name: "&8Level %level% %type% Reward"
-  lore-header:
-    - "&7"
-    - "&8▼ Rewards ▼"
-  lore-footer:
-    - "&7"
-    - "&8▸ &7Required Level: &8%level%"
-    - "&7"
-    - "&8✓ ALREADY CLAIMED"

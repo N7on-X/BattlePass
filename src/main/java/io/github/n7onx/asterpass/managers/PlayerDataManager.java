@@ -11,6 +11,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Consumer;
 
 public class PlayerDataManager {
 
@@ -54,6 +55,27 @@ public class PlayerDataManager {
         } catch (Exception failure) {
             loadingPlayers.remove(uuid);
             plugin.getLogger().warning("Could not load player data for " + uuid + ": " + failure.getMessage());
+        }
+    }
+
+    /** Changes a player who may be offline, and saves the change. */
+    public void editPlayer(UUID uuid, Consumer<PlayerData> change, Runnable failed) {
+        editPlayer(uuid, change, failed, 100);
+    }
+
+    private void editPlayer(UUID uuid, Consumer<PlayerData> change, Runnable failed, int attempts) {
+        PlayerData data = playerCache.get(uuid);
+        // A season reset would wipe a change made while it is being written.
+        boolean ready = data != null && !plugin.getMissionManager().isProgressPaused();
+        if (ready) {
+            change.accept(data);
+            markForSave(uuid);
+            savePlayer(uuid);
+        } else if (attempts == 0 || plugin.isStopping()) {
+            failed.run();
+        } else {
+            loadPlayer(uuid);
+            Bukkit.getScheduler().runTaskLater(plugin, () -> editPlayer(uuid, change, failed, attempts - 1), 2L);
         }
     }
 

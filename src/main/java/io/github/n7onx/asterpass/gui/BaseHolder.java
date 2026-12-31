@@ -2,13 +2,22 @@ package io.github.n7onx.asterpass.gui;
 
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
 public class BaseHolder implements InventoryHolder {
     public enum MenuType {
-        UNKNOWN, BATTLE_PASS, LEADERBOARD, MISSIONS, SHOP, REWARDS_EDITOR, REWARDS_CATEGORY,
-        REWARD_LEVEL_EDITOR, MISSION_EDITOR, MISSION_TYPE, MISSION_DETAILS
+        UNKNOWN, HOME, BATTLE_PASS, LEADERBOARD, MISSIONS, SHOP, PREMIUM, REWARDS_EDITOR, REWARDS_CATEGORY,
+        REWARD_LEVEL_EDITOR, MISSION_EDITOR, MISSION_TYPE, MISSION_DETAILS;
+
+        /** Player menus run their own buttons; the editors are handled by their listeners. */
+        public boolean isPlayerMenu() {
+            return switch (this) {
+                case HOME, BATTLE_PASS, LEADERBOARD, MISSIONS, SHOP, PREMIUM -> true;
+                default -> false;
+            };
+        }
     }
 
     public record MenuContext(MenuType type, int page, boolean premium, String missionKey, LevelRewardEditGui editor,
@@ -33,11 +42,24 @@ public class BaseHolder implements InventoryHolder {
 
     private final MenuContext context;
     private Inventory inventory;
+    private final Map<Integer, Runnable> actions = new HashMap<>();
 
     public BaseHolder() { this(MenuContext.menu(MenuType.UNKNOWN)); }
 
     public BaseHolder(MenuContext context) {
         this.context = Objects.requireNonNull(context);
+    }
+
+    void setAction(int slot, Runnable action) {
+        if (action == null) actions.remove(slot);
+        else actions.put(slot, action);
+    }
+
+    public boolean hasAction(int slot) { return actions.containsKey(slot); }
+
+    public void click(int slot) {
+        Runnable action = actions.get(slot);
+        if (action != null) action.run();
     }
 
     public MenuContext getContext() { return context; }

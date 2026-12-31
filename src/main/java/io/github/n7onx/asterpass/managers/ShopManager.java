@@ -47,7 +47,7 @@ public class ShopManager {
                     plugin.getLogger().warning("Shop item '" + key + "' has invalid slot " + slot + " (must be 0-53). Skipping.");
                     continue;
                 }
-                if (slot == 4 || slot == 49) {
+                if (slot == plugin.getMenuConfig().slot("shop.balance") || slot == plugin.getMenuConfig().slot("shop.back")) {
                     plugin.getLogger().warning("Shop item '" + key + "' uses reserved control slot " + slot + ". Skipping.");
                     continue;
                 }

@@ -22,22 +22,22 @@ public class MissionProgressTracker {
         this.actionbars = new MissionActionbars(plugin);
     }
 
-    public void trackProgress(Player player, String type, String target, int amount, List<Mission> dailyMissions) {
-        trackProgress(player, type, Collections.singletonList(target), amount, dailyMissions);
+    public void trackProgress(Player player, String type, String target, int amount, List<Mission> missions) {
+        trackProgress(player, type, Collections.singletonList(target), amount, missions);
     }
 
-    public void trackProgress(Player player, String type, Collection<String> targets, int amount, List<Mission> dailyMissions) {
+    public void trackProgress(Player player, String type, Collection<String> targets, int amount, List<Mission> missions) {
         if (closed || amount <= 0 || !player.isOnline()) return;
 
         PlayerData data = plugin.getPlayerDataManager().getPlayerData(player.getUniqueId());
-        if (data == null || dailyMissions.isEmpty() || targets.isEmpty()) return;
+        if (data == null || missions.isEmpty() || targets.isEmpty()) return;
 
         UUID playerUUID = player.getUniqueId();
         long revision = data.getProgressRevision();
         boolean stoppingAtEntry = plugin.isStopping();
         MessageManager messageManager = plugin.getMessageManager();
 
-        for (Mission mission : dailyMissions) {
+        for (Mission mission : missions) {
             if (!ownsProgress(player, data, revision, stoppingAtEntry)) return;
             if (!mission.type.equals(type)) continue;
 
@@ -50,9 +50,10 @@ public class MissionProgressTracker {
             }
             if (!matches) continue;
 
-            String missionKey = generateMissionKey(mission);
+            String missionKey = mission.progressKey();
+            Map<String, Integer> progress = mission.progressMap(data);
 
-            int currentProgress = Math.max(0, data.missionProgress.getOrDefault(missionKey, 0));
+            int currentProgress = mission.progress(data);
 
             if (currentProgress >= mission.required) {
                 continue;
@@ -60,7 +61,7 @@ public class MissionProgressTracker {
 
             int newProgress = (int) Math.min((long) currentProgress + amount, mission.required);
             newProgress = Math.max(0, newProgress);
-            data.missionProgress.put(missionKey, newProgress);
+            progress.put(missionKey, newProgress);
             // Publish the dirty revision before the XP hook or presentation can save/reset this player.
             plugin.getPlayerDataManager().markForSave(playerUUID);
 
@@ -71,7 +72,7 @@ public class MissionProgressTracker {
                 BattlePassXPGainEvent xpGainEvent = new BattlePassXPGainEvent(player, BattlePassXPGainEvent.XPSource.MISSION, xpToAdd);
                 Bukkit.getPluginManager().callEvent(xpGainEvent);
                 if (!ownsProgress(player, data, revision, stoppingAtEntry)
-                        || data.missionProgress.getOrDefault(missionKey, 0) != newProgress) return;
+                        || progress.getOrDefault(missionKey, 0) != newProgress) return;
                 xpToAdd = xpGainEvent.isCancelled() ? 0 : Math.max(0, xpGainEvent.getAmount());
 
                 if (xpToAdd > 0) {
@@ -112,15 +113,12 @@ public class MissionProgressTracker {
                 && (stoppingAtEntry || !plugin.isStopping());
     }
 
-    private String generateMissionKey(Mission mission) {
-        return mission.type + "_" + mission.target + "_" + mission.required + "_" + mission.name.hashCode();
-    }
-
-    public void resetProgress() {
+    public void resetProgress(boolean newSeason) {
         if (closed) return;
         for (PlayerData data : plugin.getPlayerDataManager().getPlayerCache().values()) {
             data.invalidateProgress();
             data.missionProgress.clear();
+            if (newSeason) data.weeklyProgress.clear();
         }
         actionbars.clearAll();
     }
@@ -165,15 +163,7 @@ public class MissionProgressTracker {
         actionbars.clearAll();
     }
 
-    public int getCompletedMissionsCount(PlayerData data, List<Mission> missions) {
-        int completed = 0;
-        for (Mission mission : missions) {
-            String key = generateMissionKey(mission);
-            int progress = Math.max(0, data.missionProgress.getOrDefault(key, 0));
-            if (progress >= mission.required) {
-                completed++;
-            }
-        }
-        return completed;
+    public int getCompletedMissionsCount(PlayerData data, List<? extends Mission> missions) {
+        return (int) missions.stream().filter(mission -> mission.isCompleted(data)).count();
     }
 }

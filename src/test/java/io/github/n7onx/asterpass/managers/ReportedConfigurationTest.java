@@ -1,7 +1,6 @@
 package io.github.n7onx.asterpass.managers;
 
 import io.github.n7onx.asterpass.AsterPass;
-import org.bukkit.Material;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -18,18 +17,10 @@ class ReportedConfigurationTest {
     Path dataFolder;
 
     @Test
-    void customModelsWorldBlacklistAndActionbarDurationsLoadAndReload() throws Exception {
+    void worldBlacklistAndActionbarDurationsLoadAndReload() throws Exception {
         AsterPass plugin = mock(AsterPass.class);
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.loadFromString("""
-                gui:
-                  reward-locked:
-                    free:
-                      material: STONE
-                      custom-model-data: 101
-                    premium: GRAY_STAINED_GLASS
-                  navigation:
-                    custom-model-data: 110
                 missions:
                   disabled-worlds: [world_nether]
                   actionbar:
@@ -43,20 +34,14 @@ class ReportedConfigurationTest {
         }
         ConfigManager config = new ConfigManager(plugin);
 
-        assertEquals(Material.STONE, config.getGuiFreeLockedMaterial());
-        assertEquals(101, config.getGuiCustomModelData("gui.reward-locked.free"));
-        assertEquals(110, config.getGuiNavigationCustomModelData());
         assertTrue(config.isMissionWorldDisabled("WORLD_NETHER"));
         assertFalse(config.isMissionWorldDisabled("world"));
         assertEquals(3, config.getActionbarProgressDuration());
         assertEquals(7, config.getActionbarCompletedDuration());
 
-        yaml.set("gui.reward-locked.free", "CHEST");
         yaml.set("missions.disabled-worlds", List.of());
         yaml.set("missions.actionbar.progress-duration", 5);
         config.reload();
-        assertEquals(Material.CHEST, config.getGuiFreeLockedMaterial());
-        assertNull(config.getGuiCustomModelData("gui.reward-locked.free"));
         assertFalse(config.isMissionWorldDisabled("world_nether"));
         assertEquals(5, config.getActionbarProgressDuration());
     }

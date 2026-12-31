@@ -1,0 +1,444 @@
+# Look of the player menus. Run /apass reload after a change.
+#
+# Slots count from 0 at the top left, nine per row: the second row starts at 9, the last slot of six rows is 53.
+#
+# Every button takes:
+#   slot               where it is; -1 hides it
+#   material           the item, or OWN to show the reward or quest itself (only where this file uses it)
+#   name, lore         texts, with & colours, &#RRGGBB and <gradient:#RRGGBB:#RRGGBB>text</gradient>
+#   glow               true or false
+#   custom-model-data  for resource packs
+#
+# Every menu can have extra buttons that run a command as the player:
+#   home:
+#     extra-buttons:
+#       spawn:
+#         slot: 36
+#         material: COMPASS
+#         name: "&bSpawn"
+#         lore: []
+#         command: "spawn"
+#
+# Values for the texts of home, rewards, shop and extra buttons:
+#   %player% %tier% %max_tier% %xp% %xp_needed% %bar% %premium% %coins% %rewards% %season_time% %daily_time%
+
+# The glass around the menus. Each menu lists the slots it covers.
+frame:
+  material: BLACK_STAINED_GLASS_PANE
+  name: " "
+  lore: []
+
+progress-bar:
+  length: 20
+  symbol: "|"
+  done: "&#A78BFA"
+  left: "&8"
+
+premium-yes: "&#FBBF24Active"
+premium-no: "&7Not active"
+
+home:
+  title: "<gradient:#A78BFA:#60A5FA>Battle Pass</gradient>"
+  rows: 5
+  frame: [0, 1, 2, 3, 5, 6, 7, 8, 9, 17, 18, 26, 27, 35, 36, 37, 38, 39, 41, 42, 43, 44]
+  profile:
+    slot: 4
+    # PLAYER_HEAD shows the head of the player
+    material: PLAYER_HEAD
+    name: "<gradient:#A78BFA:#60A5FA>%player%</gradient>"
+    lore:
+      - ""
+      - "&7Tier &f%tier%&8/&f%max_tier%"
+      - "%bar% &f%xp%&8/&f%xp_needed% XP"
+      - ""
+      - "&7Premium: %premium%"
+      - "&7Battle Coins: &f%coins%"
+      - "&7Season ends in: &f%season_time%"
+  rewards:
+    slot: 20
+    material: CHEST
+    name: "&#A78BFARewards"
+    lore:
+      - "&7All tiers and what they give."
+      - ""
+      - "&7Ready to claim: &f%rewards%"
+      - ""
+      - "&eClick to open"
+  daily-reward:
+    slot: 22
+    material: SUNFLOWER
+    glow: true
+    name: "&#FBBF24Daily Reward"
+    lore:
+      - "&7Free XP, once a day."
+      - ""
+      - "&7You get: &f%amount% XP"
+      - ""
+      - "&aClick to claim"
+    cooldown:
+      material: CLOCK
+      name: "&7Daily Reward"
+      lore:
+        - "&7Already claimed."
+        - ""
+        - "&7Next one in: &f%time%"
+  quests:
+    slot: 24
+    material: WRITABLE_BOOK
+    name: "&#60A5FAQuests"
+    lore:
+      - "&7Finish quests to earn XP."
+      - ""
+      - "&7New daily quests in: &f%daily_time%"
+      - ""
+      - "&eClick to open"
+  shop:
+    slot: 30
+    material: EMERALD
+    name: "&#34D399Shop"
+    lore:
+      - "&7Spend your Battle Coins."
+      - ""
+      - "&7You have: &f%coins%"
+      - ""
+      - "&eClick to open"
+  leaderboard:
+    slot: 32
+    material: GOLDEN_HELMET
+    name: "&#F472B6Top 10"
+    lore:
+      - "&7The best players earn"
+      - "&7Battle Coins every day."
+      - ""
+      - "&eClick to open"
+  premium:
+    slot: 40
+    material: NETHER_STAR
+    name: "<gradient:#FBBF24:#F472B6>Premium Pass</gradient>"
+    lore:
+      - "&7A second reward on every tier."
+      - ""
+      - "&eClick to unlock"
+    active:
+      material: NETHER_STAR
+      glow: true
+      name: "<gradient:#FBBF24:#F472B6>Premium Pass</gradient>"
+      lore:
+        - "&aActive until the season ends."
+  # The next two are shown to admins only.
+  edit-rewards:
+    slot: 36
+    material: COMMAND_BLOCK
+    name: "&cEdit rewards"
+    lore: ["&7Admins only"]
+  edit-quests:
+    slot: 44
+    material: COMPARATOR
+    name: "&cEdit daily quests"
+    lore: ["&7Admins only"]
+
+rewards:
+  title: "<gradient:#A78BFA:#60A5FA>Rewards</gradient> &8%page%/%pages%"
+  rows: 6
+  frame: [0, 1, 2, 3, 5, 6, 7, 8, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 49, 51, 52, 53]
+  # Nine tiers per page, from left to right.
+  premium-slots: [9, 10, 11, 12, 13, 14, 15, 16, 17]
+  tier-slots: [18, 19, 20, 21, 22, 23, 24, 25, 26]
+  free-slots: [27, 28, 29, 30, 31, 32, 33, 34, 35]
+  premium-name: "&#FBBF24Premium"
+  free-name: "&#60A5FAFree"
+  progress:
+    slot: 4
+    material: PLAYER_HEAD
+    name: "&fTier %tier%&8/&f%max_tier%"
+    lore:
+      - "%bar% &f%xp%&8/&f%xp_needed% XP"
+      - ""
+      - "&7Premium: %premium%"
+      - "&7Ready to claim: &f%rewards%"
+      - "&7Season ends in: &f%season_time%"
+  tier-reached:
+    material: LIME_STAINED_GLASS_PANE
+    name: "&aTier %tier%"
+    lore: ["&7Reached"]
+  tier-next:
+    material: YELLOW_STAINED_GLASS_PANE
+    name: "&eTier %tier%"
+    lore: ["%bar% &f%xp%&8/&f%xp_needed% XP"]
+  tier-locked:
+    material: GRAY_STAINED_GLASS_PANE
+    name: "&7Tier %tier%"
+    lore: ["&8Not reached yet"]
+  available:
+    material: OWN
+    glow: true
+    name: "&fTier %tier% &8- %track%"
+    lore:
+      - ""
+      - "&8- &f%rewards%"
+      - ""
+      - "&aClick to claim"
+  locked:
+    material: OWN
+    glow: false
+    name: "&7Tier %tier% &8- %track%"
+    lore:
+      - ""
+      - "&8- &7%rewards%"
+      - ""
+      - "&cReach tier %tier%"
+  needs-premium:
+    material: OWN
+    glow: false
+    name: "&7Tier %tier% &8- %track%"
+    lore:
+      - ""
+      - "&8- &7%rewards%"
+      - ""
+      - "&#FBBF24Premium only. Click to unlock"
+  claimed:
+    material: MINECART
+    name: "&8Tier %tier% - %track%"
+    lore:
+      - ""
+      - "&8- %rewards%"
+      - ""
+      - "&aClaimed"
+  previous:
+    slot: 45
+    material: ARROW
+    name: "&fPrevious page"
+    lore: ["&7Page %page%"]
+  next:
+    slot: 53
+    material: ARROW
+    name: "&fNext page"
+    lore: ["&7Page %page%"]
+  back:
+    slot: 48
+    material: OAK_DOOR
+    name: "&cBack"
+    lore: []
+  claim-all:
+    slot: 50
+    material: HOPPER
+    name: "&aClaim everything"
+    lore: ["&7Ready to claim: &f%rewards%"]
+  get-premium:
+    slot: 49
+    material: NETHER_STAR
+    name: "<gradient:#FBBF24:#F472B6>Unlock Premium</gradient>"
+    lore: ["&7Get the upper rewards as well."]
+
+quests:
+  title: "<gradient:#60A5FA:#34D399>Quests</gradient>"
+  rows: 6
+  frame: [0, 1, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 26, 27, 35, 36, 44, 45, 46, 47, 49, 51, 52, 53]
+  week-tab-slots: [3, 4, 5, 6]
+  quest-slots: [19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34]
+  daily-tab:
+    slot: 2
+    material: CLOCK
+    name: "&fDaily quests"
+    lore:
+      - "&7Finished: &f%done%&8/&f%total%"
+      - "&7New ones in: &f%time%"
+      - ""
+      - "&eClick to open"
+  daily-tab-open:
+    material: CLOCK
+    glow: true
+    name: "&#60A5FADaily quests"
+    lore:
+      - "&7Finished: &f%done%&8/&f%total%"
+      - "&7New ones in: &f%time%"
+  week-tab:
+    material: BOOK
+    name: "&fWeek %week% &8- &7%name%"
+    lore:
+      - "&7Finished: &f%done%&8/&f%total%"
+      - ""
+      - "&eClick to open"
+  week-tab-open:
+    material: ENCHANTED_BOOK
+    glow: true
+    name: "&#60A5FAWeek %week% &8- &7%name%"
+    lore: ["&7Finished: &f%done%&8/&f%total%"]
+  week-tab-locked:
+    material: IRON_BARS
+    name: "&8Week %week% - %name%"
+    lore: ["&cOpens in %time%"]
+  quest:
+    material: OWN
+    glow: false
+    name: "&f%quest%"
+    lore:
+      - ""
+      - "%bar% &f%percent%%"
+      - "&7%progress%&8/&7%required%"
+      - ""
+      - "&7Reward: &#A78BFA%xp% XP"
+      - "&7Time left: &f%time%"
+  quest-done:
+    material: LIME_DYE
+    name: "&a%quest%"
+    lore:
+      - ""
+      - "&aFinished"
+      - "&7Reward: &#A78BFA%xp% XP"
+  # The icon of a quest that is not finished, by its type.
+  icons:
+    KILL_PLAYER: DIAMOND_SWORD
+    KILL_MOB: ZOMBIE_HEAD
+    KILL_MYTHIC_MOB: WITHER_SKELETON_SKULL
+    DAMAGE_DEALT: IRON_SWORD
+    DAMAGE_TAKEN: SHIELD
+    DEATH: SKELETON_SKULL
+    MINE_BLOCK: IRON_PICKAXE
+    BREAK_BLOCK: IRON_AXE
+    PLACE_BLOCK: BRICKS
+    CRAFT_ITEM: CRAFTING_TABLE
+    SMELT_ITEM: FURNACE
+    ENCHANT_ITEM: ENCHANTING_TABLE
+    EAT_ITEM: GOLDEN_APPLE
+    FISH_ITEM: FISHING_ROD
+    BREED_ANIMAL: WHEAT
+    TAME_ANIMAL: BONE
+    SHEAR_SHEEP: SHEARS
+    TRADE_VILLAGER: EMERALD
+    WALK_DISTANCE: LEATHER_BOOTS
+    GAIN_XP: EXPERIENCE_BOTTLE
+    PLAY_TIME: CLOCK
+  info:
+    slot: 50
+    material: PLAYER_HEAD
+    name: "&fTier %tier%&8/&f%max_tier%"
+    lore:
+      - "%bar% &f%xp%&8/&f%xp_needed% XP"
+      - ""
+      - "&7Season ends in: &f%season_time%"
+  back:
+    slot: 48
+    material: OAK_DOOR
+    name: "&cBack"
+    lore: []
+  # Shown to admins only, on the daily tab.
+  reset-daily:
+    slot: 53
+    material: TNT
+    name: "&cNew daily quests now"
+    lore:
+      - "&7Admins only"
+      - "&7Replaces today's quests for everyone."
+
+premium:
+  title: "<gradient:#FBBF24:#F472B6>Premium Pass</gradient>"
+  rows: 5
+  frame: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 17, 18, 26, 27, 35, 36, 37, 38, 39, 41, 42, 43, 44]
+  info:
+    slot: 13
+    material: NETHER_STAR
+    glow: true
+    name: "<gradient:#FBBF24:#F472B6>Premium Pass</gradient>"
+    lore:
+      - ""
+      - "&8- &fA second reward on every tier"
+      - "&8- &fNetherite, totems and gear"
+      - "&8- &fMore crate keys and money"
+      - "&8- &fFour exclusive tags"
+      - ""
+      - "&7Tiers you already reached count too."
+      - "&7Lasts until the season ends: &f%season_time%"
+  owned:
+    slot: 22
+    material: NETHER_STAR
+    glow: true
+    name: "<gradient:#FBBF24:#F472B6>Premium is active</gradient>"
+    lore: ["&7Season ends in: &f%season_time%"]
+  buy:
+    slot: 30
+    material: GOLD_INGOT
+    name: "&aBuy with in-game money"
+    lore:
+      - "&7Price: &f%price%"
+      - "&7You have: &f%balance%"
+      - ""
+      - "&eClick to buy"
+  store:
+    slot: 32
+    material: EMERALD
+    name: "&aBuy in the store"
+    lore:
+      - "&f%link%"
+      - ""
+      - "&eClick for the link"
+  # Shown after a click on buy. Keep them away from the slot of buy, or a double click pays at once.
+  confirm:
+    slot: 29
+    material: LIME_CONCRETE
+    name: "&aPay %price%"
+    lore: ["&7Unlocks Premium for this season."]
+  cancel:
+    slot: 33
+    material: RED_CONCRETE
+    name: "&cCancel"
+    lore: []
+  back:
+    slot: 40
+    material: OAK_DOOR
+    name: "&cBack"
+    lore: []
+
+# The goods are in shop.yml.
+shop:
+  title: "<gradient:#34D399:#60A5FA>Shop</gradient>"
+  rows: 6
+  frame: [0, 1, 2, 3, 5, 6, 7, 8, 9, 17, 18, 26, 27, 35, 36, 44, 45, 46, 47, 48, 50, 51, 52, 53]
+  balance:
+    slot: 4
+    material: SUNFLOWER
+    name: "&#FBBF24%coins% Battle Coins"
+    lore: ["&7Players in the top 10 earn more every day."]
+  back:
+    slot: 49
+    material: OAK_DOOR
+    name: "&cBack"
+    lore: []
+
+leaderboard:
+  title: "<gradient:#F472B6:#FBBF24>Top 10</gradient>"
+  rows: 6
+  frame: [0, 1, 2, 3, 5, 6, 7, 8, 9, 17, 18, 26, 27, 35, 36, 44, 45, 46, 47, 48, 50, 51, 52, 53]
+  # Rank 1 to 10
+  player-slots: [13, 21, 23, 28, 29, 30, 31, 32, 33, 34]
+  player:
+    # PLAYER_HEAD shows the head of the ranked player
+    material: PLAYER_HEAD
+    name: "%rank% &f%player%"
+    lore:
+      - "&7Tier: &f%tier%"
+      - "&7Tiers in all seasons: &f%total%"
+      - "&7XP: &f%xp%"
+      - ""
+      - "%status%"
+  ranks:
+    1: "&#FFD700#1"
+    2: "&#C0C0C0#2"
+    3: "&#CD7F32#3"
+    other: "&7#%rank%"
+  status-you: "&aThis is you"
+  status-other: "&7Keep playing to overtake them"
+  info:
+    slot: 4
+    material: GOLDEN_HELMET
+    name: "&#F472B6Top 10"
+    lore:
+      - "&7The top 10 earn Battle Coins."
+      - ""
+      - "&7Next payout: &f%coins_time%"
+      - "&7Season ends in: &f%season_time%"
+  back:
+    slot: 49
+    material: OAK_DOOR
+    name: "&cBack"
+    lore: []

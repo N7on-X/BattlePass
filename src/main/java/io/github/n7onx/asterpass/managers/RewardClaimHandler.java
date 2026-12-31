@@ -27,32 +27,70 @@ final class RewardClaimHandler {
         this.configManager = configManager;
     }
 
-    void claimRewards(Player player, PlayerData data, List<Reward> rewards,
-                             int level, boolean isPremium) {
+    /** Claims every reached tier, stopping when the inventory is full. */
+    void claimAll(Player player, PlayerData data, Map<Integer, List<Reward>> free, Map<Integer, List<Reward>> premium) {
+        MessageManager messages = plugin.getMessageManager();
+        Map<String, Set<Integer>> saved = loadClaimed(player);
+        if (saved == null) return;
+        int claimed = 0;
+        int blocked = 0;
+        boolean full = false;
+        for (int level = 1; level <= data.level && !full; level++) {
+            for (boolean isPremium : new boolean[] {false, true}) {
+                List<Reward> rewards = (isPremium ? premium : free).get(level);
+                if (rewards == null || rewards.isEmpty() || isPremium && !data.hasPremium
+                        || (isPremium ? data.claimedPremiumRewards : data.claimedFreeRewards).contains(level)) continue;
+                if (player.getInventory().firstEmpty() < 0) { full = true; break; }
+                if (claim(player, data, rewards, level, isPremium, saved, true)) claimed++;
+                else blocked++;
+            }
+        }
+        if (claimed > 0) {
+            player.sendMessage(messages.getPrefix() + messages.getMessage("messages.rewards.all-claimed", "%amount%", String.valueOf(claimed)));
+            player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1.0f, 1.0f);
+        }
+        if (full) player.sendMessage(messages.getPrefix() + messages.getMessage("messages.rewards.inventory-full"));
+        if (blocked > 0) player.sendMessage(messages.getPrefix() + messages.getMessage("messages.rewards.not-set-up"));
+        if (claimed == 0 && !full && blocked == 0) {
+            player.sendMessage(messages.getPrefix() + messages.getMessage("messages.rewards.nothing-to-claim"));
+        }
+    }
+
+    void claimRewards(Player player, PlayerData data, List<Reward> rewards, int level, boolean isPremium) {
+        claim(player, data, rewards, level, isPremium, null, false);
+    }
+
+    private Map<String, Set<Integer>> loadClaimed(Player player) {
+        try {
+            return plugin.getDatabaseManager().getClaimedRewards(player.getUniqueId()).join();
+        } catch (Exception e) {
+            player.sendMessage(plugin.getMessageManager().getPrefix() + "§cError while claiming reward. Please try again.");
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    /** Hands out one tier. Nothing is marked as claimed when it returns false. */
+    private boolean claim(Player player, PlayerData data, List<Reward> rewards, int level, boolean isPremium,
+                          Map<String, Set<Integer>> dbClaimedData, boolean quiet) {
 
         MessageManager messages = plugin.getMessageManager();
         if (data == null) {
             player.sendMessage(messages.getPrefix() + messages.getMessage("messages.data-loading"));
-            return;
+            return false;
         }
         if (level < 1 || data.level < level || (isPremium && !data.hasPremium) || rewards == null || rewards.isEmpty()) {
             player.sendMessage(messages.getPrefix() + messages.getMessage("messages.rewards.cannot-claim"));
-            return;
+            return false;
         }
         Set<Integer> claimed = isPremium ? data.claimedPremiumRewards : data.claimedFreeRewards;
         if (claimed.contains(level)) {
             player.sendMessage(messages.getPrefix() + messages.getMessage("messages.rewards.already-claimed-error"));
-            return;
+            return false;
         }
 
-        Map<String, Set<Integer>> dbClaimedData;
-        try {
-            dbClaimedData = plugin.getDatabaseManager().getClaimedRewards(player.getUniqueId()).join();
-        } catch (Exception e) {
-            player.sendMessage(plugin.getMessageManager().getPrefix() + "§cError while claiming reward. Please try again.");
-            e.printStackTrace();
-            return;
-        }
+        if (dbClaimedData == null) dbClaimedData = loadClaimed(player);
+        if (dbClaimedData == null) return false;
 
         Set<Integer> dbClaimedSet = isPremium ? dbClaimedData.get("premium") : dbClaimedData.get("free");
 
@@ -60,13 +98,14 @@ final class RewardClaimHandler {
             if (claimed.add(level)) plugin.getPlayerDataManager().markForSave(player.getUniqueId());
             player.sendMessage(messages.getPrefix() + messages.getMessage("messages.rewards.already-claimed-error"));
             player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
-            return;
+            return false;
         }
 
         FileConfiguration config = isPremium ? configManager.getBattlePassPremiumConfig() : configManager.getBattlePassFreeConfig();
         String levelPath = "level-" + level;
         List<Reward> plannedRewards;
         List<ItemStack> preparedItems = new ArrayList<>();
+        List<RewardCommands.Action> actions = new ArrayList<>();
         try {
             plannedRewards = List.copyOf(rewards);
             for (Reward reward : plannedRewards) {
@@ -75,7 +114,22 @@ final class RewardClaimHandler {
         } catch (RuntimeException failure) {
             plugin.getLogger().warning("Could not prepare " + (isPremium ? "premium" : "free") + " level " + level + ": " + failure.getMessage());
             player.sendMessage(messages.getPrefix() + "§cError while claiming reward. Please try again.");
-            return;
+            return false;
+        }
+        // Checked before the claim: a reward that cannot be delivered stays claimable instead of being lost.
+        for (Reward reward : plannedRewards) {
+            RewardCommands.Action action = reward.command == null ? null
+                    : plugin.getRewardManager().getCommands().resolve(reward.command, player.getName());
+            if (action != null && action.problem() != null) {
+                plugin.getLogger().warning(player.getName() + " could not claim the " + (isPremium ? "premium" : "free")
+                        + " reward of tier " + level + ": " + action.problem());
+                if (!quiet) {
+                    player.sendMessage(messages.getPrefix() + messages.getMessage("messages.rewards.not-set-up"));
+                    player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
+                }
+                return false;
+            }
+            actions.add(action);
         }
         claimed.add(level);
         // Claims must be dirty before reward commands or feedback can save/disconnect the player.
@@ -87,9 +141,14 @@ final class RewardClaimHandler {
         for (int rewardIndex = 0; rewardIndex < plannedRewards.size(); rewardIndex++) {
             Reward reward = plannedRewards.get(rewardIndex);
             if (reward.command != null) {
-                String command = reward.command.replace("<player>", player.getName());
+                RewardCommands.Action action = actions.get(rewardIndex);
                 try {
-                    Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command);
+                    if (action.command() != null) {
+                        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), action.command());
+                    } else if (!plugin.getMoney().deposit(player, action.money())) {
+                        plugin.getLogger().severe("The economy plugin refused to pay " + action.money() + " to " + player.getName()
+                                + " for tier " + level + ". Pay it by hand.");
+                    }
                 } catch (Exception e) {
                     plugin.getLogger().warning("Failed to execute reward command '" + reward.command + "': " + e.getMessage());
                 }
@@ -117,8 +176,11 @@ final class RewardClaimHandler {
             }
         }
 
-        player.sendMessage(message.toString());
-        player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1.0f, 1.0f);
+        if (!quiet) {
+            player.sendMessage(message.toString());
+            player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1.0f, 1.0f);
+        }
+        return true;
     }
 
     private ItemStack prepareItem(Reward reward, FileConfiguration config, String levelPath) {

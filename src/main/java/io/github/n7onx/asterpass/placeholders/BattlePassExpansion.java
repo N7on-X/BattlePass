@@ -1,7 +1,9 @@
 package io.github.n7onx.asterpass.placeholders;
 
 import io.github.n7onx.asterpass.AsterPass;
+import io.github.n7onx.asterpass.managers.MissionManager;
 import io.github.n7onx.asterpass.models.Mission;
+import io.github.n7onx.asterpass.models.WeeklyMission;
 import io.github.n7onx.asterpass.models.PlayerData;
 import io.github.n7onx.asterpass.utils.DailyRewardCooldown;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
@@ -68,6 +70,10 @@ public class BattlePassExpansion extends PlaceholderExpansion {
                 return distribution == null ? "Unknown" : distribution.getTimeUntilNextDistribution();
             case "total_missions":
                 return String.valueOf(plugin.getMissionManager().getDailyMissions().size());
+            case "week":
+                return String.valueOf(plugin.getMissionManager().getUnlockedWeeks());
+            case "total_weeks":
+                return String.valueOf(plugin.getMissionManager().getWeeks().size());
             case "current_season":
                 return String.valueOf(plugin.getSeasonRotationManager().getCurrentSeason());
             case "total_seasons":
@@ -84,7 +90,7 @@ public class BattlePassExpansion extends PlaceholderExpansion {
         boolean personal = switch (identifier) {
             case "level", "xp", "xp_needed", "xp_progress", "xp_percentage", "total_levels", "premium",
                     "premium_status", "coins", "battlecoins", "available_rewards", "daily_reward_time",
-                    "daily_reward_available", "completed_missions", "missions_progress" -> true;
+                    "daily_reward_available", "completed_missions", "missions_progress", "weekly_progress" -> true;
             default -> identifier.startsWith("mission_progress_") || identifier.startsWith("mission_status_");
         };
         if (!personal) return null;
@@ -106,8 +112,17 @@ public class BattlePassExpansion extends PlaceholderExpansion {
             case "daily_reward_available" -> DailyRewardCooldown.isAvailable(data.lastDailyReward, System.currentTimeMillis()) ? "Yes" : "No";
             case "completed_missions" -> String.valueOf(plugin.getMissionManager().getCompletedMissionsCount(data));
             case "missions_progress" -> plugin.getMissionManager().getCompletedMissionsCount(data) + "/" + plugin.getMissionManager().getDailyMissions().size();
+            case "weekly_progress" -> weeklyProgress(data);
             default -> mission(data, identifier.substring(8));
         };
+    }
+
+    /** Finished and available quests of all open weeks. */
+    private String weeklyProgress(PlayerData data) {
+        MissionManager missions = plugin.getMissionManager();
+        List<WeeklyMission> open = missions.getWeeks().subList(0, missions.getUnlockedWeeks()).stream()
+                .flatMap(week -> week.missions().stream()).toList();
+        return missions.getCompletedMissionsCount(data, open) + "/" + open.size();
     }
 
     private String mission(PlayerData data, String identifier) {
@@ -122,8 +137,7 @@ public class BattlePassExpansion extends PlaceholderExpansion {
             Mission mission = missions.get(position - 1);
             if (field.equals("name")) return mission.name;
             if (data == null) return "";
-            String key = mission.type + "_" + mission.target + "_" + mission.required + "_" + mission.name.hashCode();
-            int progress = Math.max(0, data.missionProgress.getOrDefault(key, 0));
+            int progress = mission.progress(data);
             return field.equals("progress") ? progress + "/" + mission.required
                     : progress >= mission.required ? "Completed" : "In Progress";
         } catch (NumberFormatException invalid) {

@@ -5,6 +5,7 @@ import org.bukkit.Material;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Locale;
+import java.util.Map;
 
 public class Mission {
     public final String name;
@@ -21,6 +22,23 @@ public class Mission {
         this.additionalTargets = additionalTargets != null ? additionalTargets : new ArrayList<>();
         this.required = required;
         this.xpReward = xpReward;
+    }
+
+    /** Identifies this quest in the saved progress. */
+    public String progressKey() {
+        return type + "_" + target + "_" + required + "_" + name.hashCode();
+    }
+
+    public Map<String, Integer> progressMap(PlayerData data) {
+        return data.missionProgress;
+    }
+
+    public int progress(PlayerData data) {
+        return Math.max(0, progressMap(data).getOrDefault(progressKey(), 0));
+    }
+
+    public boolean isCompleted(PlayerData data) {
+        return progress(data) >= required;
     }
 
     public boolean isValidTarget(String actionTarget) {

@@ -11,6 +11,7 @@ import java.util.*;
 final class CombatMissionTracker {
 
     private final AsterPass plugin;
+    private final Map<String, Long> recentKills = new HashMap<>();
 
     CombatMissionTracker(AsterPass plugin) {
         this.plugin = plugin;
@@ -50,12 +51,21 @@ final class CombatMissionTracker {
             Player killer = event.getEntity().getKiller();
 
             if (event.getEntity() instanceof Player) {
-                plugin.getMissionManager().progressMission(killer, "KILL_PLAYER", "PLAYER", 1);
+                if (killer != event.getEntity() && countsAsNewKill(killer.getUniqueId(), event.getEntity().getUniqueId(), System.currentTimeMillis())) {
+                    plugin.getMissionManager().progressMission(killer, "KILL_PLAYER", "PLAYER", 1);
+                }
             } else {
                 String entityType = event.getEntityType().name();
                 plugin.getMissionManager().progressMission(killer, "KILL_MOB", entityType, 1);
             }
         }
+    }
+
+    /** Killing the same player over and over, such as a second account, counts once per cooldown. */
+    boolean countsAsNewKill(UUID killer, UUID victim, long now) {
+        long cooldown = plugin.getConfigManager().getKillCooldownMinutes() * 60_000L;
+        recentKills.values().removeIf(time -> now - time >= cooldown);
+        return cooldown == 0 || recentKills.putIfAbsent(killer + ">" + victim, now) == null;
     }
 
     private int calculateDamageAmount(EntityDamageEvent event) {

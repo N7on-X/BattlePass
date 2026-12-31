@@ -168,20 +168,18 @@ public class MissionResetHandler {
     }
 
     public String getTimeUntilSeasonEnd() {
-        if (seasonEndDate == null) {
-            return "Unknown";
-        }
+        return seasonEndDate == null ? "Unknown" : timeUntil(seasonEndDate);
+    }
 
-        LocalDateTime now = LocalDateTime.now();
-        long days = Math.max(0, ChronoUnit.DAYS.between(now, seasonEndDate));
-        long hours = Math.max(0, ChronoUnit.HOURS.between(now, seasonEndDate)) % 24;
-
-        MessageManager messageManager = plugin.getMessageManager();
-        String dayStr = days == 1 ? messageManager.getMessage("time.day") : messageManager.getMessage("time.days");
-        String hourStr = hours == 1 ? messageManager.getMessage("time.hour") : messageManager.getMessage("time.hours");
-
-        return messageManager.getMessage("time.days-hours", "%days%", String.valueOf(days),
-                "%hours%", String.valueOf(hours));
+    /** Days and hours left, or hours and minutes on the last day. */
+    String timeUntil(LocalDateTime deadline) {
+        long minutes = Math.max(0, ChronoUnit.MINUTES.between(LocalDateTime.now(), deadline));
+        MessageManager messages = plugin.getMessageManager();
+        return minutes >= 24 * 60
+                ? messages.getMessage("time.days-hours", "%days%", String.valueOf(minutes / (24 * 60)),
+                        "%hours%", String.valueOf(minutes / 60 % 24))
+                : messages.getMessage("time.hours-minutes", "%hours%", String.valueOf(minutes / 60),
+                        "%minutes%", String.valueOf(minutes % 60));
     }
 
     public String getTimeUntilDailyReward(long lastClaimed) {

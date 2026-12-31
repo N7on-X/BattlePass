@@ -20,7 +20,7 @@ shop-items:
       - "<gradient:#00FF88:#45B7D1>▶ CLICK TO PURCHASE</gradient>"
     price: 250
     commands:
-      - "bp giveitem premium <player> 1"
+      - "apass giveitem premium <player> 1"
 
   # Battle Coin Token Bundles
   coins-small:
@@ -42,7 +42,7 @@ shop-items:
       - "<gradient:#00FF88:#45B7D1>▶ CLICK TO PURCHASE</gradient>"
     price: 10
     commands:
-      - "bp giveitem coins <player> 10"
+      - "apass giveitem coins <player> 10"
 
   # Experience Boost Elixirs
   xp-boost-single:
@@ -64,7 +64,7 @@ shop-items:
       - "<gradient:#00FF88:#45B7D1>▶ CLICK TO PURCHASE</gradient>"
     price: 15
     commands:
-      - "bp giveitem levelboost <player> 1"
+      - "apass giveitem levelboost <player> 1"
 
   xp-boost-bundle-small:
     slot: 21
@@ -86,7 +86,7 @@ shop-items:
       - "<gradient:#00FF88:#45B7D1>▶ CLICK TO PURCHASE</gradient>"
     price: 70
     commands:
-      - "bp giveitem levelboost <player> 5"
+      - "apass giveitem levelboost <player> 5"
 
   xp-boost-bundle-medium:
     slot: 22
@@ -108,7 +108,7 @@ shop-items:
       - "<gradient:#00FF88:#45B7D1>▶ CLICK TO PURCHASE</gradient>"
     price: 200
     commands:
-      - "bp giveitem levelboost <player> 16"
+      - "apass giveitem levelboost <player> 16"
 
   xp-boost-bundle-large:
     slot: 23
@@ -130,7 +130,7 @@ shop-items:
       - "<gradient:#00FF88:#45B7D1>▶ CLICK TO PURCHASE</gradient>"
     price: 380
     commands:
-      - "bp giveitem levelboost <player> 32"
+      - "apass giveitem levelboost <player> 32"
 
   xp-boost-bundle-mega:
     slot: 24
@@ -153,7 +153,7 @@ shop-items:
       - "<gradient:#00FF88:#45B7D1>▶ CLICK TO PURCHASE</gradient>"
     price: 700
     commands:
-      - "bp giveitem levelboost <player> 64"
+      - "apass giveitem levelboost <player> 64"
 
   xp-event-beacon:
     slot: 31
@@ -176,4 +176,4 @@ shop-items:
       - "<gradient:#00FF88:#45B7D1>▶ CLICK TO PURCHASE</gradient>"
     price: 500
     commands:
-      - "bp giveitem xpevent <player> 1"
+      - "apass giveitem xpevent <player> 1"

@@ -3,6 +3,8 @@ package io.github.n7onx.asterpass.commands;
 import java.util.Locale;
 
 import io.github.n7onx.asterpass.AsterPass;
+import io.github.n7onx.asterpass.managers.GuiManager;
+import io.github.n7onx.asterpass.models.PlayerData;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -31,7 +33,7 @@ public class BattlePassCommand implements CommandExecutor {
                 sender.sendMessage(plugin.getMessageManager().getMessage("messages.player-only"));
                 return true;
             }
-            plugin.getGuiManager().openBattlePassGUI((Player) sender, 1);
+            plugin.getGuiManager().openHomeMenu((Player) sender);
             return true;
         }
 
@@ -58,8 +60,13 @@ public class BattlePassCommand implements CommandExecutor {
                     }
                 }
                 if (sender instanceof Player) {
-                    plugin.getGuiManager().openBattlePassGUI((Player) sender, 1);
+                    plugin.getGuiManager().openHomeMenu((Player) sender);
                 }
+                return true;
+
+            case "rewards", "quests", "shop", "top", "premium":
+                if (sender instanceof Player player) openMenu(player, args[0].toLowerCase(Locale.ROOT));
+                else sender.sendMessage(plugin.getMessageManager().getMessage("messages.player-only"));
                 return true;
 
             case "event":
@@ -103,9 +110,23 @@ public class BattlePassCommand implements CommandExecutor {
 
             default:
                 if (sender instanceof Player) {
-                    plugin.getGuiManager().openBattlePassGUI((Player) sender, 1);
+                    plugin.getGuiManager().openHomeMenu((Player) sender);
                 }
                 return true;
+        }
+    }
+
+    private void openMenu(Player player, String menu) {
+        GuiManager menus = plugin.getGuiManager();
+        switch (menu) {
+            case "rewards" -> {
+                PlayerData data = plugin.getPlayerDataManager().getPlayerData(player.getUniqueId());
+                menus.openBattlePassGUI(player, data == null ? 1 : menus.currentPage(data));
+            }
+            case "quests" -> menus.openMissionsGUI(player);
+            case "shop" -> menus.openShopGUI(player);
+            case "top" -> menus.openLeaderboardGUI(player);
+            default -> menus.openPremiumMenu(player, false);
         }
     }
 
@@ -113,6 +134,7 @@ public class BattlePassCommand implements CommandExecutor {
         sender.sendMessage(plugin.getMessageManager().getMessage("messages.help.header"));
         sender.sendMessage(plugin.getMessageManager().getMessage("messages.help.battlepass"));
         sender.sendMessage(plugin.getMessageManager().getMessage("messages.help.help"));
+        sender.sendMessage(plugin.getMessageManager().getMessage("messages.help.menus"));
 
         if (sender.hasPermission("asterpass.admin")) {
             sender.sendMessage(plugin.getMessageManager().getMessage("messages.help.reload"));

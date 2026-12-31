@@ -31,7 +31,8 @@ final class MissionCycleRepository {
                 try (DatabaseTransaction transaction = new DatabaseTransaction(conn)) {
                     missions.replaceOnConnection(conn, replacements, missionDate);
                     seasons.saveOnConnection(conn, startDate, endDate, nextReset, missionDate, cycleStart);
-                    try (PreparedStatement statement = conn.prepareStatement("DELETE FROM " + connections.getPrefix() + "missions")) {
+                    try (PreparedStatement statement = conn.prepareStatement("DELETE FROM " + connections.getPrefix() + "missions WHERE date IS NULL OR date <> ?")) {
+                        statement.setString(1, PlayerDataRepository.WEEKLY_DATE);
                         statement.executeUpdate();
                     }
                     transaction.commit();

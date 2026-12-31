@@ -3,7 +3,6 @@ package io.github.n7onx.asterpass.managers;
 import io.github.n7onx.asterpass.AsterPass;
 import io.github.n7onx.asterpass.utils.ConfigurationFiles;
 import io.github.n7onx.asterpass.utils.ExperienceProgression;
-import org.bukkit.Material;
 import org.bukkit.configuration.file.FileConfiguration;
 
 import java.io.File;
@@ -33,7 +32,9 @@ public class ConfigManager {
     private int missionResetHours = 24;
     private boolean customItemSoundsEnabled = true;
 
-    private final GuiConfiguration gui;
+    private int maxLevel;
+    private int killCooldownMinutes = 10;
+    private WeeklyMissions weeklyMissions = WeeklyMissions.NONE;
     private List<String> missionDisabledWorlds = new ArrayList<>();
     private int actionbarProgressDuration = 10;
     private int actionbarCompletedDuration = 15;
@@ -49,7 +50,6 @@ public class ConfigManager {
 
     public ConfigManager(AsterPass plugin) {
         this.plugin = plugin;
-        this.gui = new GuiConfiguration(plugin);
         reload();
     }
 
@@ -62,6 +62,8 @@ public class ConfigManager {
         if (!premiumFile.exists()) plugin.saveResource("BattlePassPREMIUM.yml", false);
         FileConfiguration nextFree = ConfigurationFiles.read(freeFile);
         FileConfiguration nextPremium = ConfigurationFiles.read(premiumFile);
+
+        FileConfiguration nextWeekly = ConfigurationFiles.read(new File(plugin.getDataFolder(), "weekly.yml"));
 
         config = plugin.getConfig();
         int nextXpPerLevel = Math.max(1, config.getInt("experience.xp-per-level", 200));
@@ -104,8 +106,6 @@ public class ConfigManager {
         dbPrefix = config.getString("database.prefix", "bp_");
         dbPoolSize = Math.max(1, config.getInt("database.pool-size", 10));
 
-        gui.reload(config);
-
         missionDisabledWorlds = config.getStringList("missions.disabled-worlds");
         actionbarProgressDuration = Math.max(1, config.getInt("missions.actionbar.progress-duration", 10));
         actionbarCompletedDuration = Math.max(1, config.getInt("missions.actionbar.completed-duration", 15));
@@ -114,6 +114,11 @@ public class ConfigManager {
         for (int i = 1; i <= 10; i++) {
             coinsDistribution.add(Math.max(0, config.getInt("battle-coins.distribution." + i, 11 - i)));
         }
+
+        // The packaged value must not reach a config written by an older version, which counts tiers differently.
+        maxLevel = config.isSet("experience.max-level") ? Math.max(1, config.getInt("experience.max-level")) : 0;
+        killCooldownMinutes = Math.max(0, config.getInt("missions.same-player-kill-cooldown", 10));
+        weeklyMissions = WeeklyMissions.read(nextWeekly, message -> plugin.getLogger().warning(message));
 
         missionsConfig = nextMissions;
         int configuredMissionsCount = missionsConfig.getInt("daily-missions-count", 7);
@@ -127,14 +132,6 @@ public class ConfigManager {
         messagesConfig = nextMessages;
         battlePassFreeConfig = nextFree;
         battlePassPremiumConfig = nextPremium;
-    }
-
-    public Integer getGuiCustomModelData(String path) {
-        return gui.getGuiCustomModelData(path);
-    }
-
-    public int getGuiNavigationCustomModelData() {
-        return gui.getGuiNavigationCustomModelData();
     }
 
     public boolean isMissionWorldDisabled(String worldName) {
@@ -196,6 +193,19 @@ public class ConfigManager {
         return dailyMissionsCount;
     }
 
+    /** The last tier, or 0 when an older config does not name one. */
+    public int getMaxLevel() {
+        return maxLevel;
+    }
+
+    public int getKillCooldownMinutes() {
+        return killCooldownMinutes;
+    }
+
+    public WeeklyMissions getWeeklyMissions() {
+        return weeklyMissions;
+    }
+
     public String getSeasonResetType() {
         return seasonResetType;
     }
@@ -230,42 +240,6 @@ public class ConfigManager {
 
     public boolean isCustomItemSoundsEnabled() {
         return customItemSoundsEnabled;
-    }
-
-    public Material getGuiFreeLockedMaterial() {
-        return gui.getGuiFreeLockedMaterial();
-    }
-
-    public Material getGuiPremiumLockedMaterial() {
-        return gui.getGuiPremiumLockedMaterial();
-    }
-
-    public Material getGuiPremiumNoPassMaterial() {
-        return gui.getGuiPremiumNoPassMaterial();
-    }
-
-    public Material getGuiRewardAvailableMaterial() {
-        return gui.getGuiRewardAvailableMaterial();
-    }
-
-    public Material getGuiSeparatorMaterial() {
-        return gui.getGuiSeparatorMaterial();
-    }
-
-    public Material getGuiFreeClaimedMaterial() {
-        return gui.getGuiFreeClaimedMaterial();
-    }
-
-    public Material getGuiPremiumClaimedMaterial() {
-        return gui.getGuiPremiumClaimedMaterial();
-    }
-
-    public boolean shouldHideFreeClaimedRewards() {
-        return gui.shouldHideFreeClaimedRewards();
-    }
-
-    public boolean shouldHidePremiumClaimedRewards() {
-        return gui.shouldHidePremiumClaimedRewards();
     }
 
     public String getDatabaseType() {

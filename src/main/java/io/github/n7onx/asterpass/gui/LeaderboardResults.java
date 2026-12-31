@@ -3,16 +3,13 @@ package io.github.n7onx.asterpass.gui;
 import io.github.n7onx.asterpass.AsterPass;
 import io.github.n7onx.asterpass.managers.DatabaseManager;
 import io.github.n7onx.asterpass.models.PlayerData;
-import io.github.n7onx.asterpass.utils.GradientColorParser;
 import org.bukkit.Bukkit;
-import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.SkullMeta;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /** One asynchronous result bound to its database lifecycle and exact displayed inventory. */
@@ -88,51 +85,27 @@ final class LeaderboardResults {
     }
 
     private void renderRows(List<PlayerData> topPlayers) {
-        int[] slots = {19, 20, 21, 22, 23, 24, 25, 28, 29, 30};
+        MenuConfig config = plugin.getMenuConfig();
+        List<Integer> slots = config.slots("leaderboard.player-slots");
 
-        for (int i = 0; i < topPlayers.size() && i < 10; i++) {
+        for (int i = 0; i < topPlayers.size() && i < slots.size(); i++) {
             if (!isCurrent()) return;
             PlayerData topPlayer = topPlayers.get(i);
             OfflinePlayer offlinePlayer = Bukkit.getOfflinePlayer(topPlayer.uuid);
             if (!isCurrent()) return;
 
-            String playerName = offlinePlayer.getName();
-            if (playerName == null) {
-                playerName = "Unknown";
+            String rank = i < 3 ? config.text("leaderboard.ranks." + (i + 1)) : config.text("leaderboard.ranks.other", "%rank%", i + 1);
+            boolean self = topPlayer.uuid.equals(player.getUniqueId());
+            ItemStack icon = config.icon("leaderboard.player", null,
+                    "%rank%", rank, "%player%", offlinePlayer.getName() == null ? "Unknown" : offlinePlayer.getName(),
+                    "%tier%", topPlayer.level, "%total%", topPlayer.totalLevels, "%xp%", topPlayer.xp,
+                    "%status%", config.text(self ? "leaderboard.status-you" : "leaderboard.status-other"));
+            if (icon.getItemMeta() instanceof SkullMeta skull) {
+                skull.setOwningPlayer(offlinePlayer);
+                icon.setItemMeta(skull);
             }
-
-            ItemStack skull = new ItemStack(Material.PLAYER_HEAD);
-            SkullMeta skullMeta = (SkullMeta) skull.getItemMeta();
-            skullMeta.setOwningPlayer(offlinePlayer);
-
-            String rank;
-            if (i == 0) rank = plugin.getMessageManager().getMessage("items.leaderboard-rank.first");
-            else if (i == 1) rank = plugin.getMessageManager().getMessage("items.leaderboard-rank.second");
-            else if (i == 2) rank = plugin.getMessageManager().getMessage("items.leaderboard-rank.third");
-            else rank = plugin.getMessageManager().getMessage("items.leaderboard-rank.other", "%rank%", String.valueOf(i + 1));
-
-            skullMeta.setDisplayName(plugin.getMessageManager().getMessage("items.leaderboard-player.name",
-                    "%rank%", rank, "%player%", playerName));
-
-            String status = topPlayer.uuid.equals(player.getUniqueId()) ?
-                    plugin.getMessageManager().getMessage("items.leaderboard-status.you") :
-                    plugin.getMessageManager().getMessage("items.leaderboard-status.other");
-
-            List<String> lore = new ArrayList<>();
-            for (String line : plugin.getMessageManager().getMessagesConfig().getStringList("items.leaderboard-player.lore")) {
-                String processedLine = line
-                        .replace("%level%", String.valueOf(topPlayer.level))
-                        .replace("%total_levels%", String.valueOf(topPlayer.totalLevels))
-                        .replace("%xp%", String.valueOf(topPlayer.xp))
-                        .replace("%coins%", String.valueOf(topPlayer.battleCoins))
-                        .replace("%status%", status);
-                lore.add(GradientColorParser.parse(processedLine));
-            }
-
-            skullMeta.setLore(lore);
-            skull.setItemMeta(skullMeta);
             if (!isCurrent()) return;
-            gui.setItem(slots[i], skull);
+            if (slots.get(i) >= 0 && slots.get(i) < gui.getSize()) gui.setItem(slots.get(i), icon);
         }
         if (isCurrent()) player.updateInventory();
     }

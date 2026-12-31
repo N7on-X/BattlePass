@@ -2,6 +2,8 @@ package io.github.n7onx.asterpass.managers;
 
 import io.github.n7onx.asterpass.AsterPass;
 import io.github.n7onx.asterpass.gui.*;
+import io.github.n7onx.asterpass.models.PlayerData;
+import io.github.n7onx.asterpass.utils.Pagination;
 import org.bukkit.entity.Player;
 
 import java.util.Map;
@@ -28,41 +30,43 @@ public class GuiManager {
         this.configManager = configManager;
     }
 
+    public void openHomeMenu(Player player) {
+        if (isPlayerDataReady(player)) new HomeMenu(plugin, player).open();
+    }
+
+    /** The page of the reward track that shows the tier a player has reached. */
+    public int currentPage(PlayerData data) {
+        return Pagination.clampPage((data.level - 1) / 9 + 1, rewardManager.getMaxLevel(), 9);
+    }
+
     public void openBattlePassGUI(Player player, int page) {
         if (!isPlayerDataReady(player)) return;
-
-        if (page < 1) page = 1;
-
-        int maxPages = plugin.getRewardManager().getMaxPage();
-        if (maxPages < 1) maxPages = 1;
-
-        if (page > maxPages) page = maxPages;
-
-        BattlePassGui gui = new BattlePassGui(plugin, player, page);
-        gui.open();
+        int shown = Pagination.clampPage(page, rewardManager.getMaxLevel(), 9);
+        new RewardsMenu(plugin, player, shown).open();
+        currentPages.put(player.getEntityId(), shown);
     }
 
     public void openMissionsGUI(Player player) {
-        if (!isPlayerDataReady(player)) return;
+        openMissionsGUI(player, 0);
+    }
 
-        MissionsGui gui = new MissionsGui(plugin, player);
-        gui.open();
+    /** Tab 0 shows the daily quests, tab 1 those of week 1, and so on. */
+    public void openMissionsGUI(Player player, int tab) {
+        if (isPlayerDataReady(player)) new QuestsMenu(plugin, player, tab).open();
     }
 
     public void openLeaderboardGUI(Player player) {
-        LeaderboardGui gui = new LeaderboardGui(plugin, player);
-        gui.open();
+        if (isPlayerDataReady(player)) new LeaderboardMenu(plugin, player).open();
+    }
+
+    public void openPremiumMenu(Player player, boolean confirm) {
+        if (isPlayerDataReady(player)) new PremiumMenu(plugin, player, confirm).open();
     }
 
     public void openShopGUI(Player player) {
-        if (!configManager.isShopEnabled()) {
-            openBattlePassGUI(player, currentPages.getOrDefault(player.getEntityId(), 1));
-            return;
-        }
         if (!isPlayerDataReady(player)) return;
-
-        ShopGui gui = new ShopGui(plugin, player);
-        gui.open();
+        if (configManager.isShopEnabled()) new ShopMenu(plugin, player).open();
+        else new HomeMenu(plugin, player).open();
     }
 
     private boolean isPlayerDataReady(Player player) {

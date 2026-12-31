@@ -1,6 +1,67 @@
-daily-missions-count: 7
+# Daily quests. Everyone gets the same random quests, picked anew every day (missions.reset-hours in config.yml).
+# Admins can also edit this pool in the game: /apass, then Edit daily quests.
+#
+#   type                what counts, see the quests below for examples
+#   target              the block, item or mob, or ANY. additional-targets count as well
+#   min-/max-required   the amount is picked between these two, and <amount> in the name shows it
+#   min-/max-xp         the XP is picked between these two
+#   weight              a quest with weight 10 comes up twice as often as one with weight 5
+
+# Quests per day, 7 at most
+daily-missions-count: 5
 
 mission-pools:
+  # PvP and lifesteal
+  kill-players:
+    type: KILL_PLAYER
+    target: PLAYER
+    display-name: "Kill <amount> Players"
+    min-required: 2
+    max-required: 5
+    min-xp: 300
+    max-xp: 500
+    weight: 8
+
+  damage-players:
+    type: DAMAGE_DEALT
+    target: PLAYER
+    display-name: "Deal <amount> Damage to Players"
+    min-required: 100
+    max-required: 300
+    min-xp: 200
+    max-xp: 350
+    weight: 8
+
+  craft-golden-apples:
+    type: CRAFT_ITEM
+    target: GOLDEN_APPLE
+    display-name: "Craft <amount> Golden Apples"
+    min-required: 4
+    max-required: 12
+    min-xp: 250
+    max-xp: 400
+    weight: 7
+
+  craft-end-crystals:
+    type: CRAFT_ITEM
+    target: END_CRYSTAL
+    display-name: "Craft <amount> End Crystals"
+    min-required: 4
+    max-required: 10
+    min-xp: 300
+    max-xp: 450
+    weight: 5
+
+  break-obsidian:
+    type: BREAK_BLOCK
+    target: OBSIDIAN
+    display-name: "Break <amount> Obsidian"
+    min-required: 20
+    max-required: 50
+    min-xp: 200
+    max-xp: 350
+    weight: 7
+
   # Combat Missions - Common Mobs
   kill-zombies:
     type: KILL_MOB

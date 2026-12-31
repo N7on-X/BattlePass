@@ -11,6 +11,9 @@ import java.nio.file.Path;
 import java.sql.DriverManager;
 import java.time.LocalDateTime;
 import java.util.Map;
+import io.github.n7onx.asterpass.models.PlayerData;
+import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.CompletionException;
 import java.util.logging.Logger;
@@ -136,6 +139,31 @@ class DatabaseSeasonDataTest {
         assertEquals(start, restored.get("startDate"));
         assertEquals(start.plusDays(150), restored.get("endDate"));
         assertEquals(start.plusHours(12), restored.get("nextCoinsDistribution"));
+    }
+
+    @Test
+    void weeklyProgressOutlivesTheDailyResetAndEndsWithTheSeason() throws Exception {
+        startDatabase();
+        LocalDateTime start = LocalDateTime.of(2026, 9, 29, 12, 0);
+        database.saveSeasonData(start, start.plusDays(28), start.plusDays(1), "2026-09-29").get(5, TimeUnit.SECONDS);
+        UUID uuid = UUID.randomUUID();
+        PlayerData data = database.loadPlayerData(uuid).get(5, TimeUnit.SECONDS);
+        data.missionProgress.put("daily", 3);
+        data.weeklyProgress.put("week-1.mine-iron", 40);
+        assertTrue(database.savePlayerData(uuid, data).get(5, TimeUnit.SECONDS));
+
+        data = database.loadPlayerData(uuid).get(5, TimeUnit.SECONDS);
+        assertEquals(Map.of("daily", 3), data.missionProgress);
+        assertEquals(Map.of("week-1.mine-iron", 40), data.weeklyProgress);
+
+        database.resetDailyMissions(List.of(), "2026-09-30", start, start.plusDays(28), start.plusDays(2)).get(5, TimeUnit.SECONDS);
+        database.clearOldMissionProgress("2026-10-01").get(5, TimeUnit.SECONDS);
+        data = database.loadPlayerData(uuid).get(5, TimeUnit.SECONDS);
+        assertTrue(data.missionProgress.isEmpty());
+        assertEquals(Map.of("week-1.mine-iron", 40), data.weeklyProgress);
+
+        database.resetSeason().get(5, TimeUnit.SECONDS);
+        assertTrue(database.loadPlayerData(uuid).get(5, TimeUnit.SECONDS).weeklyProgress.isEmpty());
     }
 
     private void startDatabase() throws Exception {

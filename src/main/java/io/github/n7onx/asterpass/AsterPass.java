@@ -1,5 +1,6 @@
 package io.github.n7onx.asterpass;
 
+import io.github.n7onx.asterpass.gui.MenuConfig;
 import io.github.n7onx.asterpass.commands.BattlePassTabCompleter;
 import io.github.n7onx.asterpass.utils.ConfigurationFiles;
 import io.github.n7onx.asterpass.listeners.MissionProgressListener;
@@ -15,6 +16,8 @@ import io.github.n7onx.asterpass.tasks.CoinsDistributionTask;
 import org.bukkit.scheduler.BukkitRunnable;
 
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.time.LocalDateTime;
 
 public class AsterPass extends JavaPlugin {
@@ -41,18 +44,25 @@ public class AsterPass extends JavaPlugin {
     private volatile long lifecycleGeneration;
     private BattlePassTask periodicTask;
     private Updater updater;
+    private final Money money = new Money();
+    private MenuConfig menuConfig;
+    private PremiumShop premiumShop;
+    private DailyRewardClaims dailyRewardClaims;
 
     @Override
     public void onEnable() {
         stopping = false;
         long generation = ++lifecycleGeneration;
         try {
+            boolean firstStart = !new File(getDataFolder(), "config.yml").exists();
             saveDefaultConfig();
             saveResourceIfNotExists("missions.yml");
             saveResourceIfNotExists("messages.yml");
             saveResourceIfNotExists("BattlePassFREE.yml");
             saveResourceIfNotExists("BattlePassPREMIUM.yml");
             saveResourceIfNotExists("shop.yml");
+            saveResourceIfNotExists("menus.yml");
+            createWeeklyQuests(firstStart);
 
             SeasonRotationManager.recoverFilesBeforeStartup(this);
             ConfigurationFiles.validateManagedFiles(getDataFolder());
@@ -60,6 +70,7 @@ public class AsterPass extends JavaPlugin {
             updater = new Updater(this, getFile());
             configManager = new ConfigManager(this);
             messageManager = new MessageManager(this);
+            menuConfig = new MenuConfig(this);
 
             seasonRotationManager = new SeasonRotationManager(this);
 
@@ -72,6 +83,8 @@ public class AsterPass extends JavaPlugin {
             rewardManager = new RewardManager(this, configManager);
             missionManager = new MissionManager(this, configManager, databaseManager, playerDataManager);
             shopManager = new ShopManager(this);
+            premiumShop = new PremiumShop(this, money);
+            dailyRewardClaims = new DailyRewardClaims(this);
             customItemManager = new CustomItemManager(this);
             soundManager = new SoundManager(this, customItemManager);
             guiManager = new GuiManager(this, playerDataManager, missionManager, rewardManager, messageManager, configManager);
@@ -136,6 +149,7 @@ public class AsterPass extends JavaPlugin {
         restoreCoinsDistributionTask();
         registerPlaceholders();
         updater.start();
+        rewardManager.reportProblems();
         getLogger().info("✓ Battle Pass enabled successfully!");
     }
 
@@ -152,6 +166,25 @@ public class AsterPass extends JavaPlugin {
     }
 
     public boolean isStopping() { return stopping; }
+
+    /**
+     * Weekly quests are balanced for the packaged config. Next to a config from an older version, where a tier
+     * may cost far less XP, they start switched off so that they cannot hand out dozens of tiers at once.
+     */
+    private void createWeeklyQuests(boolean firstStart) {
+        File file = new File(getDataFolder(), "weekly.yml");
+        if (file.exists()) return;
+        saveResource("weekly.yml", false);
+        if (firstStart) return;
+        try {
+            String text = Files.readString(file.toPath());
+            Files.writeString(file.toPath(), text.replaceFirst("(?m)^enabled: true", "enabled: false"));
+        } catch (IOException failure) {
+            throw new IllegalStateException("Could not write weekly.yml: " + failure.getMessage(), failure);
+        }
+        getLogger().info("weekly.yml was added with the weekly quests switched off. Match their XP to your config.yml, "
+                + "set 'enabled: true' and run /apass reload.");
+    }
 
     private void saveResourceIfNotExists(String filename) {
         File file = new File(getDataFolder(), filename);
@@ -227,7 +260,9 @@ public class AsterPass extends JavaPlugin {
         seasonRotationManager.reload();
         configManager.reload();
         messageManager.reload();
+        menuConfig.reload();
         rewardManager.loadRewards();
+        rewardManager.reportProblems();
         shopManager.reload();
         updater.start();
         // Page history is navigation state; the owned menus below are rebuilt from fresh configuration.
@@ -239,15 +274,17 @@ public class AsterPass extends JavaPlugin {
             var context = io.github.n7onx.asterpass.gui.BaseHolder.contextOf(view.getTopInventory());
             if (context == null) continue;
             switch (context.type()) {
-                case BATTLE_PASS, LEADERBOARD, MISSIONS, SHOP -> {
+                case HOME, BATTLE_PASS, LEADERBOARD, MISSIONS, SHOP, PREMIUM -> {
                     player.closeInventory();
                     var closedTo = player.getOpenInventory().getTopInventory();
                     Bukkit.getScheduler().runTaskLater(this, () -> {
                         if (stopping || !player.isOnline() || player.getOpenInventory().getTopInventory() != closedTo) return;
                         switch (context.type()) {
+                            case HOME -> guiManager.openHomeMenu(player);
+                            case PREMIUM -> guiManager.openPremiumMenu(player, false);
                             case BATTLE_PASS -> guiManager.openBattlePassGUI(player, context.page());
                             case LEADERBOARD -> guiManager.openLeaderboardGUI(player);
-                            case MISSIONS -> guiManager.openMissionsGUI(player);
+                            case MISSIONS -> guiManager.openMissionsGUI(player, context.page() - 1);
                             case SHOP -> guiManager.openShopGUI(player);
                             default -> { }
                         }
@@ -256,6 +293,22 @@ public class AsterPass extends JavaPlugin {
                 default -> { }
             }
         }
+    }
+
+    public Money getMoney() {
+        return money;
+    }
+
+    public MenuConfig getMenuConfig() {
+        return menuConfig;
+    }
+
+    public PremiumShop getPremiumShop() {
+        return premiumShop;
+    }
+
+    public DailyRewardClaims getDailyRewardClaims() {
+        return dailyRewardClaims;
     }
 
     public Updater getUpdater() {

@@ -6,7 +6,7 @@ description: Battle pass with daily quests, seasons and in-game editors
 authors: [N7on-X, Lino]
 website: https://github.com/N7on-X/AsterPass
 license: MIT
-softdepend: [PlaceholderAPI, MythicMobs]
+softdepend: [PlaceholderAPI, MythicMobs, Vault]
 
 libraries:
   - com.zaxxer:HikariCP:5.1.0
@@ -17,7 +17,7 @@ libraries:
 commands:
   asterpass:
     description: Open the battle pass or manage it
-    usage: /apass [help|reload|addpremium|removepremium|addxp|removexp|addcoins|removecoins] [player] [amount]
+    usage: /apass [rewards|quests|shop|top|premium|help|reload|addpremium|removepremium|addxp|removexp|addcoins|removecoins] [player] [amount]
     aliases: [apass, battlepass, bp, pass]
     permission: asterpass.use
     permission-message: You don't have permission to use this command!

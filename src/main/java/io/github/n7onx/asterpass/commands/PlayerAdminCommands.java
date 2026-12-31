@@ -5,6 +5,7 @@ import io.github.n7onx.asterpass.models.PlayerData;
 import io.github.n7onx.asterpass.utils.GradientColorParser;
 import io.github.n7onx.asterpass.utils.ExperienceProgression;
 import org.bukkit.Bukkit;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.Sound;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -48,7 +49,9 @@ final class PlayerAdminCommands {
         dataReset.xp = 0;
         dataReset.claimedFreeRewards.clear();
         dataReset.claimedPremiumRewards.clear();
-        dataReset.missionProgress.clear();
+        // Written as zero: a missing entry would leave the saved progress in the database.
+        dataReset.missionProgress.replaceAll((quest, progress) -> 0);
+        dataReset.weeklyProgress.replaceAll((quest, progress) -> 0);
 
         plugin.getPlayerDataManager().markForSave(targetReset.getUniqueId());
         plugin.getMissionManager().clearPlayerActionbars(targetReset.getUniqueId());
@@ -75,37 +78,26 @@ final class PlayerAdminCommands {
             return true;
         }
 
-        Player target = Bukkit.getPlayer(args[1]);
-        if (target == null) {
+        // Stores run this right after a purchase, when the buyer may already have left the server.
+        Player online = Bukkit.getPlayerExact(args[1]);
+        OfflinePlayer target = online != null ? online : Bukkit.getOfflinePlayer(args[1]);
+        if (online == null && !target.hasPlayedBefore()) {
             sender.sendMessage(plugin.getMessageManager().getPrefix() +
                     plugin.getMessageManager().getMessage("messages.player-not-found"));
             return true;
         }
-
-        PlayerData data = plugin.getPlayerDataManager().getPlayerData(target.getUniqueId());
-        if (data == null) {
+        String change = add ? "given" : "removed";
+        plugin.getPlayerDataManager().editPlayer(target.getUniqueId(), data -> {
+            data.hasPremium = add;
             sender.sendMessage(plugin.getMessageManager().getPrefix() +
-                    plugin.getMessageManager().getMessage("messages.data-loading"));
-            return true;
-        }
-        data.hasPremium = add;
-        plugin.getPlayerDataManager().markForSave(target.getUniqueId());
-
-        if (add) {
-            sender.sendMessage(plugin.getMessageManager().getPrefix() +
-                    plugin.getMessageManager().getMessage("messages.premium.given-sender",
-                            "%target%", target.getName()));
-            target.sendMessage(plugin.getMessageManager().getPrefix() +
-                    plugin.getMessageManager().getMessage("messages.premium.given-target"));
-            target.playSound(target.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.0f);
-        } else {
-            sender.sendMessage(plugin.getMessageManager().getPrefix() +
-                    plugin.getMessageManager().getMessage("messages.premium.removed-sender",
-                            "%target%", target.getName()));
-            target.sendMessage(plugin.getMessageManager().getPrefix() +
-                    plugin.getMessageManager().getMessage("messages.premium.removed-target"));
-        }
-
+                    plugin.getMessageManager().getMessage("messages.premium." + change + "-sender", "%target%", args[1]));
+            Player receiver = Bukkit.getPlayer(target.getUniqueId());
+            if (receiver == null) return;
+            receiver.sendMessage(plugin.getMessageManager().getPrefix() +
+                    plugin.getMessageManager().getMessage("messages.premium." + change + "-target"));
+            if (add) receiver.playSound(receiver.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.0f);
+        }, () -> sender.sendMessage(plugin.getMessageManager().getPrefix() +
+                plugin.getMessageManager().getMessage("messages.premium.change-failed", "%target%", args[1])));
         return true;
     }
 

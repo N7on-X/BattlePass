@@ -101,11 +101,11 @@ public class ItemSerializer {
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
             if (section.contains("display-name")) {
-                meta.setDisplayName(section.getString("display-name"));
+                meta.setDisplayName(GradientColorParser.parse(section.getString("display-name")));
             }
 
             if (section.contains("lore")) {
-                meta.setLore(section.getStringList("lore"));
+                meta.setLore(section.getStringList("lore").stream().map(GradientColorParser::parse).toList());
             }
 
             if (section.contains("enchantments")) {

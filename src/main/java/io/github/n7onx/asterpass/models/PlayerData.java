@@ -16,6 +16,8 @@ public class PlayerData {
     public int battleCoins = 0;
     public boolean excludeFromTop = false;
     public final Map<String, Integer> missionProgress = new ConcurrentHashMap<>();
+    /** Weekly quest progress, kept until the season ends. */
+    public final Map<String, Integer> weeklyProgress = new ConcurrentHashMap<>();
     public final Set<Integer> claimedFreeRewards = ConcurrentHashMap.newKeySet();
     public final Set<Integer> claimedPremiumRewards = ConcurrentHashMap.newKeySet();
     private long progressRevision;
@@ -49,6 +51,7 @@ public class PlayerData {
         snapshot.excludeFromTop = this.excludeFromTop;
 
         snapshot.missionProgress.putAll(this.missionProgress);
+        snapshot.weeklyProgress.putAll(this.weeklyProgress);
         snapshot.claimedFreeRewards.addAll(this.claimedFreeRewards);
         snapshot.claimedPremiumRewards.addAll(this.claimedPremiumRewards);
 

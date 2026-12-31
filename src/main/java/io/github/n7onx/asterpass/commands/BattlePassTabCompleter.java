@@ -20,7 +20,7 @@ public class BattlePassTabCompleter implements TabCompleter {
         List<String> completions = new ArrayList<>();
 
         if (args.length == 1) {
-            completions.add("help");
+            completions.addAll(List.of("help", "rewards", "quests", "shop", "top", "premium"));
 
             if (sender.hasPermission("asterpass.admin")) {
                 completions.add("reload");

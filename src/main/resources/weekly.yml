@@ -1,0 +1,207 @@
+# Weekly quests. Week 1 opens on the first day of the season, week 2 a week later, and so on.
+# An open week stays open until the season ends, so players who join late can catch up.
+# Add week 5 and more the same way; add slots for their tabs in menus.yml (week-tab-slots).
+#
+#   type                what counts, the same types as in missions.yml
+#   target              the block, item or mob, or ANY. additional-targets count as well
+#   name                <amount> shows the amount
+#   xp                  battle pass XP for finishing the quest
+#
+# Progress is saved under the name of the quest, such as mine-iron. Texts, amounts and XP can change during a
+# season; a renamed quest starts again at 0.
+
+enabled: true
+days-per-week: 7
+
+weeks:
+  1:
+    name: "Fresh Start"
+    quests:
+      mine-iron:
+        type: MINE_BLOCK
+        target: IRON_ORE
+        additional-targets: [DEEPSLATE_IRON_ORE]
+        name: "Mine <amount> Iron Ore"
+        amount: 200
+        xp: 800
+      chop-logs:
+        type: BREAK_BLOCK
+        target: OAK_LOG
+        additional-targets: [SPRUCE_LOG, BIRCH_LOG, JUNGLE_LOG, ACACIA_LOG, DARK_OAK_LOG, MANGROVE_LOG, CHERRY_LOG, PALE_OAK_LOG]
+        name: "Chop <amount> Logs"
+        amount: 500
+        xp: 800
+      kill-zombies:
+        type: KILL_MOB
+        target: ZOMBIE
+        additional-targets: [HUSK, DROWNED, ZOMBIE_VILLAGER]
+        name: "Kill <amount> Zombies"
+        amount: 150
+        xp: 900
+      smelt-iron:
+        type: SMELT_ITEM
+        target: IRON_INGOT
+        name: "Smelt <amount> Iron Ingots"
+        amount: 256
+        xp: 800
+      explore:
+        type: WALK_DISTANCE
+        target: ANY
+        name: "Travel <amount> Blocks"
+        amount: 25000
+        xp: 900
+      play:
+        type: PLAY_TIME
+        target: ANY
+        name: "Play for <amount> Minutes"
+        amount: 360
+        xp: 1000
+      first-blood:
+        type: KILL_PLAYER
+        target: PLAYER
+        name: "Kill <amount> Players"
+        amount: 5
+        xp: 1050
+
+  2:
+    name: "Deep Underground"
+    quests:
+      mine-diamonds:
+        type: MINE_BLOCK
+        target: DIAMOND_ORE
+        additional-targets: [DEEPSLATE_DIAMOND_ORE]
+        name: "Mine <amount> Diamond Ore"
+        amount: 40
+        xp: 1000
+      mine-gold:
+        type: MINE_BLOCK
+        target: GOLD_ORE
+        additional-targets: [DEEPSLATE_GOLD_ORE, NETHER_GOLD_ORE]
+        name: "Mine <amount> Gold Ore"
+        amount: 120
+        xp: 850
+      break-deepslate:
+        type: BREAK_BLOCK
+        target: DEEPSLATE
+        name: "Break <amount> Deepslate"
+        amount: 2000
+        xp: 850
+      kill-skeletons:
+        type: KILL_MOB
+        target: SKELETON
+        additional-targets: [STRAY, BOGGED]
+        name: "Kill <amount> Skeletons"
+        amount: 150
+        xp: 900
+      enchant:
+        type: ENCHANT_ITEM
+        target: ANY
+        name: "Enchant <amount> Items"
+        amount: 25
+        xp: 850
+      trade:
+        type: TRADE_VILLAGER
+        target: ANY
+        name: "Trade with Villagers <amount> Times"
+        amount: 100
+        xp: 850
+      duel:
+        type: DAMAGE_DEALT
+        target: PLAYER
+        name: "Deal <amount> Damage to Players"
+        amount: 1500
+        xp: 1000
+
+  3:
+    name: "Into the Nether"
+    quests:
+      kill-blazes:
+        type: KILL_MOB
+        target: BLAZE
+        name: "Kill <amount> Blazes"
+        amount: 75
+        xp: 950
+      kill-piglins:
+        type: KILL_MOB
+        target: PIGLIN
+        additional-targets: [ZOMBIFIED_PIGLIN, PIGLIN_BRUTE]
+        name: "Kill <amount> Piglins"
+        amount: 120
+        xp: 850
+      kill-wither-skeletons:
+        type: KILL_MOB
+        target: WITHER_SKELETON
+        name: "Kill <amount> Wither Skeletons"
+        amount: 40
+        xp: 950
+      mine-quartz:
+        type: MINE_BLOCK
+        target: NETHER_QUARTZ_ORE
+        name: "Mine <amount> Quartz Ore"
+        amount: 400
+        xp: 800
+      mine-debris:
+        type: MINE_BLOCK
+        target: ANCIENT_DEBRIS
+        name: "Mine <amount> Ancient Debris"
+        amount: 12
+        xp: 1100
+      golden-apples:
+        type: EAT_ITEM
+        target: GOLDEN_APPLE
+        additional-targets: [ENCHANTED_GOLDEN_APPLE]
+        name: "Eat <amount> Golden Apples"
+        amount: 20
+        xp: 800
+      hunter:
+        type: KILL_PLAYER
+        target: PLAYER
+        name: "Kill <amount> Players"
+        amount: 10
+        xp: 1100
+
+  4:
+    name: "Final Stand"
+    quests:
+      kill-endermen:
+        type: KILL_MOB
+        target: ENDERMAN
+        name: "Kill <amount> Endermen"
+        amount: 100
+        xp: 900
+      kill-shulkers:
+        type: KILL_MOB
+        target: SHULKER
+        name: "Kill <amount> Shulkers"
+        amount: 30
+        xp: 1000
+      kill-wither:
+        type: KILL_MOB
+        target: WITHER
+        name: "Defeat the Wither <amount> Time(s)"
+        amount: 1
+        xp: 1200
+      craft-crystals:
+        type: CRAFT_ITEM
+        target: END_CRYSTAL
+        name: "Craft <amount> End Crystals"
+        amount: 32
+        xp: 850
+      break-obsidian:
+        type: BREAK_BLOCK
+        target: OBSIDIAN
+        name: "Break <amount> Obsidian"
+        amount: 250
+        xp: 850
+      play:
+        type: PLAY_TIME
+        target: ANY
+        name: "Play for <amount> Minutes"
+        amount: 600
+        xp: 1000
+      warlord:
+        type: KILL_PLAYER
+        target: PLAYER
+        name: "Kill <amount> Players"
+        amount: 15
+        xp: 1200

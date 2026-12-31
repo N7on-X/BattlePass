@@ -19,6 +19,7 @@ public class RewardManager {
     private final Map<Integer, List<Reward>> freeRewardsByLevel = new HashMap<>();
     private final Map<Integer, List<Reward>> premiumRewardsByLevel = new HashMap<>();
 
+    private RewardCommands commands;
     private int maxLevel = 54;
 
     public RewardManager(AsterPass plugin, ConfigManager configManager) {
@@ -32,9 +33,17 @@ public class RewardManager {
         FileConfiguration premiumConfig = configManager.getBattlePassPremiumConfig();
         Map<Integer, List<Reward>> nextFree = RewardConfiguration.readRuntimeRewards(freeConfig, true, plugin.getLogger()::warning);
         Map<Integer, List<Reward>> nextPremium = RewardConfiguration.readRuntimeRewards(premiumConfig, false, plugin.getLogger()::warning);
-        int nextMaxLevel = 54;
-        for (int level : nextFree.keySet()) nextMaxLevel = Math.max(nextMaxLevel, level);
-        for (int level : nextPremium.keySet()) nextMaxLevel = Math.max(nextMaxLevel, level);
+        // Written by newer versions only; older configs keep the 54 tiers, or more if their rewards go further.
+        int nextMaxLevel = configManager.getMaxLevel();
+        if (nextMaxLevel < 1) {
+            nextMaxLevel = 54;
+            for (int level : nextFree.keySet()) nextMaxLevel = Math.max(nextMaxLevel, level);
+            for (int level : nextPremium.keySet()) nextMaxLevel = Math.max(nextMaxLevel, level);
+        }
+        int lastLevel = nextMaxLevel;
+        nextFree.keySet().removeIf(level -> level > lastLevel);
+        nextPremium.keySet().removeIf(level -> level > lastLevel);
+        commands = new RewardCommands(configManager.getConfig(), plugin.getMoney());
 
         freeRewardsByLevel.clear();
         premiumRewardsByLevel.clear();
@@ -46,6 +55,29 @@ public class RewardManager {
     public void claimRewards(Player player, PlayerData data, List<Reward> rewards,
                              int level, boolean isPremium) {
         claimHandler.claimRewards(player, data, rewards, level, isPremium);
+    }
+
+    public void claimAll(Player player, PlayerData data) {
+        claimHandler.claimAll(player, data, freeRewardsByLevel, premiumRewardsByLevel);
+    }
+
+    public RewardCommands getCommands() {
+        return commands;
+    }
+
+    /** Tells the owner about rewards that cannot be handed out, before a player runs into them. */
+    public void reportProblems() {
+        Map<String, Integer> problems = new TreeMap<>();
+        for (Map<Integer, List<Reward>> track : List.of(freeRewardsByLevel, premiumRewardsByLevel)) {
+            for (List<Reward> rewards : track.values()) {
+                for (Reward reward : rewards) {
+                    if (reward.command == null) continue;
+                    String problem = commands.resolve(reward.command, "player").problem();
+                    if (problem != null) problems.merge(problem, 1, Integer::sum);
+                }
+            }
+        }
+        problems.forEach((problem, count) -> plugin.getLogger().warning(count + " tier reward(s) cannot be claimed yet: " + problem + "."));
     }
 
     public int countAvailableRewards(PlayerData data) {

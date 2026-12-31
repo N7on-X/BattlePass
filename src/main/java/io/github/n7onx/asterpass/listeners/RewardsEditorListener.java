@@ -135,10 +135,9 @@ public class RewardsEditorListener implements Listener {
                 break;
             case 22:
                 plugin.getRewardEditorManager().clearSeasonEditingContext(player.getUniqueId());
-                int page = plugin.getGuiManager().getCurrentPages().getOrDefault(player.getEntityId(), 1);
                 player.closeInventory();
                 plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
-                    plugin.getGuiManager().openBattlePassGUI(player, page);
+                    plugin.getGuiManager().openHomeMenu(player);
                 }, 1L);
                 break;
         }

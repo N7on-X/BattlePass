@@ -51,6 +51,9 @@ Make sure you have PlaceholderAPI installed on your server. The AsterPass plugin
 - `%asterpass_completed_missions%` - Number of completed daily missions
 - `%asterpass_total_missions%` - Total number of daily missions
 - `%asterpass_missions_progress%` - Shows mission progress (completed/total)
+- `%asterpass_weekly_progress%` - Finished quests of all open weeks (completed/total)
+- `%asterpass_week%` - Number of the newest open week
+- `%asterpass_total_weeks%` - Number of weeks in weekly.yml
 
 ### Individual Mission Placeholders
 For each mission slot (1-7):

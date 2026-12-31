@@ -1,6 +1,6 @@
 # AsterPass
 
-A battle pass plugin for Paper and Spigot: daily quests, seasons with Free and Premium rewards, Battle Coins, a shop and in-game editors.
+A battle pass plugin for Paper: daily and weekly quests, 28-day seasons with 50 Free and Premium tiers, Battle Coins, a shop and in-game editors. It comes with a ready-made setup for survival and lifesteal servers.
 
 **[Download](https://github.com/N7on-X/AsterPass/releases/latest)** · [Report a bug](https://github.com/N7on-X/AsterPass/issues)
 
@@ -9,7 +9,7 @@ AsterPass is a fork of [BattlePass](https://github.com/lino9999/BattlePass) by L
 ## Features
 
 * **🏆 Seasonal Progression System**
-    * Fully customizable tier system (default 54 levels) with optional per-level XP multiplier (`experience.xp-multiplier`) and cap (`experience.max-xp-per-level`).
+    * 50 ready-made tiers, as many as you like (`experience.max-level`), with optional per-level XP multiplier (`experience.xp-multiplier`) and cap (`experience.max-xp-per-level`).
     * **Dual Reward Tracks**: Free Pass (for everyone) and Premium Pass (VIP/Paid).
     * Automatic season reset options (Monthly or Duration-based).
     * **Season Rotation**: automatically cycle through multiple reward sets stored in the `seasons/` folder, each season with its own Free and Premium rewards.
@@ -24,7 +24,9 @@ AsterPass is a fork of [BattlePass](https://github.com/lino9999/BattlePass) by L
     * **MySQL**: Store player progress, XP, coins and reward claims in a MySQL database. Live synchronization between servers is not provided.
 
 * **📜 Dynamic Missions**
-    * **7 Daily Missions** generated randomly every day (count configurable).
+    * **5 random daily quests**, picked anew every day (count configurable).
+    * **4 weeks of quests** (`weekly.yml`): a new week opens every 7 days, and old weeks stay open until the season ends.
+    * Killing the same player again counts only after 10 minutes, so quests cannot be farmed on a second account (`missions.same-player-kill-cooldown`).
     * **Mission Types**: Mining, Crafting, Fishing, Farming, Killing Mobs, Playtime, Walking Distance, Dealing/Taking Damage, Trading with Villagers, Enchanting, and more.
     * **Additional Targets**: one mission can accept multiple materials, mobs, or professions (e.g. "mine iron" also counts deepslate iron ore).
     * **World Blacklist**: Disable mission progress in selected worlds (`missions.disabled-worlds`).
@@ -43,16 +45,17 @@ AsterPass is a fork of [BattlePass](https://github.com/lino9999/BattlePass) by L
     * Players claim a free XP bonus once per day from the Battle Pass menu.
 
 * **Fully Translatable**
-    * Every message, menu text, and GUI line is configurable in `messages.yml`, including the season display.
+    * Every chat message is configurable in `messages.yml`, every menu text in `menus.yml`.
 
 * **Developer API**
     * `BattlePassXPGainEvent`: listen to, modify, or cancel Battle Pass XP gains to integrate your own multipliers or systems.
 
 * **GUI Customization**
-    * Change every menu material in `config.yml`, with support for **custom model data** for resource packs.
+    * Change slots, icons, texts and colours of every menu in `menus.yml`, add your own buttons, and use **custom model data** for resource packs.
 
 * **🔌 Powerful Integrations**
     * **PlaceholderAPI**: Full support for scoreboards, tabs, and chat.
+    * **Vault**: sell Premium for in-game money and pay money rewards.
     * **MythicMobs**: Create missions to kill specific custom bosses or mobs.
 
 ---
@@ -62,8 +65,30 @@ AsterPass is a fork of [BattlePass](https://github.com/lino9999/BattlePass) by L
 Runs on Paper and Spigot 1.21.11 and newer. Minecraft 26.1 and newer need Java 25. Folia is not supported.
 
 1. Download the jar from the [latest release](https://github.com/N7on-X/AsterPass/releases/latest) and put it in `plugins/`.
-2. (Optional) Install **PlaceholderAPI** and **MythicMobs**.
+2. (Optional) Install **Vault** with an economy plugin, **PlaceholderAPI** and **MythicMobs**.
 3. Restart the server, then open the menu with `/apass`.
+4. Set up crate keys and tags as described below.
+
+### Crate keys, tags and money
+
+The ready-made rewards say `@key rare 2` or `@tag legend`. Tell AsterPass once, in `config.yml`, which command your crate and tag plugins use:
+
+```yaml
+reward-shortcuts:
+  key:
+    command: "crate key give <player> <1> <2>"   # <1> = crate name, <2> = amount
+  tag:
+    command: "lp user <player> permission set deluxetags.tag.<1> true"
+```
+
+The crates are called `common`, `rare` and `legendary`; the tags `survivor`, `grinder`, `warlord`, `legend` and `champion`. Until a command is set, tiers that use it cannot be claimed. They stay claimable, and the log says what is missing at every start. Money rewards need Vault.
+
+### Selling Premium
+
+* **In-game money**: players buy it in the Premium menu. Set the price under `premium.buy-with-money` in `config.yml`, or switch it off there.
+* **Store**: let your store run `apass addpremium <player>` in the console. It works while the player is offline, as long as they have joined before. Put your store's address in `premium.store-link` to show a button for it.
+
+Premium ends with the season.
 
 ### Updates
 
@@ -75,6 +100,7 @@ Every change merged into `master` is published as a release. Servers check for a
 2. Remove the BattlePass jar and add the AsterPass jar.
 3. Rename the folder `plugins/BattlePass` to `plugins/AsterPass`, then start the server.
 4. Player progress, rewards and items already handed out carry over. To see `/apass` in the help messages, delete `messages.yml` before starting (skip this if you edited it).
+5. Your old settings stay as they are, and the weekly quests start switched off, because they are balanced for the new config. For the ready-made setup, move `config.yml`, `missions.yml`, `BattlePassFREE.yml`, `BattlePassPREMIUM.yml`, `shop.yml`, `messages.yml` and `weekly.yml` out of the folder before starting. If you use MySQL, copy your `database` section into the new `config.yml`. Menu settings from the old `config.yml` and `messages.yml` are now in `menus.yml`.
 
 Permissions are now `asterpass.use` and `asterpass.admin`, and placeholders start with `%asterpass_`.
 
@@ -97,9 +123,10 @@ Existing databases are migrated automatically at startup. If MySQL reports an `A
 | Command | Permission | Description |
 | :--- | :--- | :--- |
 | `/apass` | `asterpass.use` | Opens the main Battle Pass menu. |
+| `/apass rewards`, `quests`, `shop`, `top`, `premium` | `asterpass.use` | Opens one of the menus. |
 | `/apass help` | `asterpass.use` | Shows the help menu. |
 | `/apass giveitem <type> <player> <amount>` | `asterpass.admin` | Give special items (premium, coins, levelboost, xpevent). |
-| `/apass addpremium <player>` | `asterpass.admin` | Force unlock Premium Pass for a player. |
+| `/apass addpremium <player>` | `asterpass.admin` | Give a player Premium, also while they are offline. |
 | `/apass removepremium <player>` | `asterpass.admin` | Remove the Premium Pass from a player. |
 | `/apass addxp <player> <amount>` | `asterpass.admin` | Give XP to a player. |
 | `/apass removexp <player> <amount>` | `asterpass.admin` | Remove XP from a player. |
@@ -127,6 +154,8 @@ Add these to your scoreboard or tablist!
 * `%asterpass_season_time%` - Time remaining in the current season.
 * `%asterpass_coins%` - Current Battle Coins balance.
 * `%asterpass_daily_reward_available%` - Check if daily reward is ready ("Yes"/"No").
+* `%asterpass_week%` - Number of the newest open quest week.
+* `%asterpass_weekly_progress%` - Finished weekly quests (e.g., 5/14).
 * `%asterpass_current_season%` - Current season number (season rotation).
 * `%asterpass_xp_event_multiplier%` - Active XP event multiplier (e.g., "2x").
 

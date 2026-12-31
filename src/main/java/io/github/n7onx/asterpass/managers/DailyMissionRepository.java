@@ -114,7 +114,7 @@ final class DailyMissionRepository {
 
             try {
                 conn = connections.getConnection();
-                try (PreparedStatement ps = conn.prepareStatement("DELETE FROM " + connections.getPrefix() + "missions WHERE date < ?")) {
+                try (PreparedStatement ps = conn.prepareStatement("DELETE FROM " + connections.getPrefix() + "missions WHERE date < ? AND date <> '" + PlayerDataRepository.WEEKLY_DATE + "'")) {
                     ps.setString(1, currentDate);
                     ps.executeUpdate();
                 }

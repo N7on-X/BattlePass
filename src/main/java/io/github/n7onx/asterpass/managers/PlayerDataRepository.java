@@ -12,6 +12,9 @@ import java.util.function.Supplier;
 /** Persists player state, claimed rewards and player mission progress. */
 final class PlayerDataRepository {
 
+    /** Stored in place of a date: weekly quest progress outlives the daily cycle and is cleared with the season. */
+    static final String WEEKLY_DATE = "WEEKLY";
+
     private final AsterPass plugin;
     private final DatabaseConnections connections;
     private final Supplier<String> currentMissionDate;
@@ -72,12 +75,14 @@ final class PlayerDataRepository {
                     }
                 }
 
-                try (PreparedStatement ps = conn.prepareStatement("SELECT * FROM " + connections.getPrefix() + "missions WHERE uuid = ? AND date = ?")) {
+                try (PreparedStatement ps = conn.prepareStatement("SELECT * FROM " + connections.getPrefix() + "missions WHERE uuid = ? AND date IN (?, ?)")) {
                     ps.setString(1, uuid.toString());
                     ps.setString(2, missionDate);
+                    ps.setString(3, WEEKLY_DATE);
                     try (ResultSet rs = ps.executeQuery()) {
                         while (rs.next()) {
-                            data.missionProgress.put(rs.getString("mission"), Math.max(0, rs.getInt("progress")));
+                            Map<String, Integer> progress = WEEKLY_DATE.equals(rs.getString("date")) ? data.weeklyProgress : data.missionProgress;
+                            progress.put(rs.getString("mission"), Math.max(0, rs.getInt("progress")));
                         }
                     }
                 }
@@ -161,15 +166,10 @@ final class PlayerDataRepository {
                         ps.executeUpdate();
                     }
 
-                    if (!data.missionProgress.isEmpty()) {
+                    if (!data.missionProgress.isEmpty() || !data.weeklyProgress.isEmpty()) {
                         try (PreparedStatement ps = conn.prepareStatement(missionSql)) {
-                            for (Map.Entry<String, Integer> mission : data.missionProgress.entrySet()) {
-                                ps.setString(1, uuid.toString());
-                                ps.setString(2, mission.getKey());
-                                ps.setInt(3, Math.max(0, mission.getValue()));
-                                ps.setString(4, missionDate);
-                                ps.addBatch();
-                            }
+                            addProgress(ps, uuid, data.missionProgress, missionDate);
+                            addProgress(ps, uuid, data.weeklyProgress, WEEKLY_DATE);
                             ps.executeBatch();
                         }
                     }
@@ -186,6 +186,16 @@ final class PlayerDataRepository {
                 }
             }
         }, connections.getExecutor());
+    }
+
+    private static void addProgress(PreparedStatement ps, UUID uuid, Map<String, Integer> progress, String date) throws SQLException {
+        for (Map.Entry<String, Integer> mission : progress.entrySet()) {
+            ps.setString(1, uuid.toString());
+            ps.setString(2, mission.getKey());
+            ps.setInt(3, Math.max(0, mission.getValue()));
+            ps.setString(4, date);
+            ps.addBatch();
+        }
     }
 
     public CompletableFuture<Void> updatePlayerCoins(UUID uuid, int amount) {

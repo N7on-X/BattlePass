@@ -39,6 +39,7 @@ public class MissionManager {
     private CompletableFuture<Void> pendingSeasonReset;
     private Runnable pendingSeasonCommit;
     private volatile boolean preparingReset;
+    private int announcedWeeks = -1;
     private volatile CompletableFuture<ResetResult> pendingDailyCompletion;
     private volatile CompletableFuture<ResetResult> pendingSeasonCompletion;
 
@@ -142,6 +143,7 @@ public class MissionManager {
 
     public void checkMissionReset() {
         if (isProgressPaused() || resetHandler.shouldResetSeason()) return;
+        announceNewWeek();
         if (resetHandler.shouldResetMissions()) resetDailyMissions(false, true);
     }
 
@@ -190,7 +192,7 @@ public class MissionManager {
                 currentMissionDate = plan.missionDate();
                 resetHandler.restoreMissionSchedule(plan.cycleStart(), plan.nextReset());
                 missionsLoadAttempted = true;
-                progressTracker.resetProgress();
+                progressTracker.resetProgress(true);
                 seasonResetInProgress = false;
                 applyPendingCalendarReload();
                 saveDailyMissions();
@@ -306,7 +308,7 @@ public class MissionManager {
                 currentMissionDate = missionDate;
                 resetHandler.restoreMissionSchedule(cycleStart, nextReset);
                 missionsLoadAttempted = true;
-                progressTracker.resetProgress();
+                progressTracker.resetProgress(false);
                 dailyResetInProgress = false;
                 pendingDailyReset = null;
                 pendingDailyCommit = null;
@@ -351,7 +353,47 @@ public class MissionManager {
     public void progressMission(Player player, String type, String target, int amount) {
         if (amount <= 0 || isProgressPaused()) return;
         if (configManager.isMissionWorldDisabled(player.getWorld().getName())) return;
-        progressTracker.trackProgress(player, type, target, amount, dailyMissions);
+        progressTracker.trackProgress(player, type, target, amount, activeMissions());
+    }
+
+    /** Today's quests plus the weekly quests that are open. */
+    private List<Mission> activeMissions() {
+        List<Mission> active = new ArrayList<>(dailyMissions);
+        for (WeeklyMissions.Week week : getWeeks().subList(0, getUnlockedWeeks())) active.addAll(week.missions());
+        return active;
+    }
+
+    private WeeklyMissions weekly() {
+        WeeklyMissions weekly = configManager.getWeeklyMissions();
+        return weekly == null ? WeeklyMissions.NONE : weekly;
+    }
+
+    public List<WeeklyMissions.Week> getWeeks() {
+        return weekly().weeks();
+    }
+
+    /** Weeks open in season order and never close again before the season ends. */
+    public int getUnlockedWeeks() {
+        return weekly().unlockedWeeks(resetHandler.getSeasonStartDate(), LocalDateTime.now());
+    }
+
+    public String getTimeUntilWeek(int week) {
+        LocalDateTime start = resetHandler.getSeasonStartDate();
+        return start == null ? "Unknown" : resetHandler.timeUntil(weekly().opensAt(week, start));
+    }
+
+    private void announceNewWeek() {
+        int unlocked = getUnlockedWeeks();
+        if (announcedWeeks >= 0 && unlocked > announcedWeeks) {
+            MessageManager messages = plugin.getMessageManager();
+            String message = messages.getPrefix() + messages.getMessage("messages.mission.week-open",
+                    "%week%", getWeeks().get(unlocked - 1).name());
+            for (Player player : Bukkit.getOnlinePlayers()) {
+                player.sendMessage(message);
+                player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 1.0f, 1.0f);
+            }
+        }
+        announcedWeeks = unlocked;
     }
 
     private void applyPendingCalendarReload() {
@@ -380,7 +422,7 @@ public class MissionManager {
     public void progressMission(Player player, String type, Collection<String> targets, int amount) {
         if (amount <= 0 || isProgressPaused()) return;
         if (configManager.isMissionWorldDisabled(player.getWorld().getName())) return;
-        progressTracker.trackProgress(player, type, targets, amount, dailyMissions);
+        progressTracker.trackProgress(player, type, targets, amount, activeMissions());
     }
 
     public void clearPlayerActionbars(UUID uuid) {
@@ -392,7 +434,11 @@ public class MissionManager {
     }
 
     public int getCompletedMissionsCount(PlayerData data) {
-        return progressTracker.getCompletedMissionsCount(data, dailyMissions);
+        return getCompletedMissionsCount(data, dailyMissions);
+    }
+
+    public int getCompletedMissionsCount(PlayerData data, List<? extends Mission> missions) {
+        return progressTracker.getCompletedMissionsCount(data, missions);
     }
 
     private void saveSeasonData() {
