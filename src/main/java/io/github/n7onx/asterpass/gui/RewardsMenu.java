@@ -11,10 +11,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** The reward track: Premium above, the tiers in the middle, Free below. */
+/** The reward track: Free above, the tiers in the middle, Premium below. */
 public final class RewardsMenu extends Menu {
-
-    private static final int TIERS_PER_PAGE = 9;
 
     private final int page;
 
@@ -28,8 +26,9 @@ public final class RewardsMenu extends Menu {
         List<Integer> premium = config.slots(path("premium-slots"));
         List<Integer> tiers = config.slots(path("tier-slots"));
         List<Integer> free = config.slots(path("free-slots"));
-        for (int index = 0; index < TIERS_PER_PAGE; index++) {
-            int tier = Pagination.levelAt(page, TIERS_PER_PAGE, index);
+        int perPage = config.tiersPerPage();
+        for (int index = 0; index < perPage; index++) {
+            int tier = Pagination.levelAt(page, perPage, index);
             if (tier == 0 || tier > plugin.getRewardManager().getMaxLevel()) break;
             if (index < premium.size()) reward(premium.get(index), tier, true);
             if (index < tiers.size()) tier(tiers.get(index), tier);
@@ -58,7 +57,6 @@ public final class RewardsMenu extends Menu {
         int needed = plugin.getConfigManager().getXpForLevel(data.level);
         ItemStack icon = config.icon(path(state), null, "%tier%", tier, "%xp%", data.xp, "%xp_needed%", needed,
                 "%bar%", config.progressBar(data.xp, needed));
-        icon.setAmount(Math.min(tier, icon.getMaxStackSize()));
         put(slot, icon, null);
     }
 
@@ -72,7 +70,7 @@ public final class RewardsMenu extends Menu {
         String state = claimed.contains(tier) ? "claimed"
                 : premium && !data.hasPremium ? "needs-premium"
                 : data.level < tier ? "locked" : "available";
-        Object[] values = {"%tier%", tier, "%track%", config.text(path(premium ? "premium-name" : "free-name")),
+        Object[] values = {"%tier%", tier, "%track%", config.text(premium ? "premium-name" : "free-name"),
                 "%rewards%", rewards.stream().map(reward -> reward.displayName).toList()};
         Runnable action = switch (state) {
             case "available" -> () -> {

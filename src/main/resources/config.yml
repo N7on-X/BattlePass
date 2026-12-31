@@ -55,6 +55,7 @@ experience:
   # Base XP required to go from level 1 to level 2.
   # All 50 tiers take 49,000 XP. A season offers about 35,000 from daily quests, 26,000 from weekly quests
   # and 5,600 from the daily reward, so a player needs about 70% of it.
+  # Premium adds 8,000 from its own weekly quests.
   xp-per-level: 1000
   # Multiplier applied per level: cost = xp-per-level * (xp-multiplier ^ (level - 1))
   # Set to 1.0 for a flat XP cost across all levels.

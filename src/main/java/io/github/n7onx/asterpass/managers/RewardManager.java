@@ -112,7 +112,7 @@ public class RewardManager {
     }
 
     public int getMaxPage() {
-        return (int) Math.ceil(getMaxLevel() / 9.0);
+        return (int) Math.ceil((double) getMaxLevel() / plugin.getMenuConfig().tiersPerPage());
     }
 
     public List<EditableReward> getEditableRewards(int level, boolean isPremium) {

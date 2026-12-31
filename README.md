@@ -25,7 +25,7 @@ AsterPass is a fork of [BattlePass](https://github.com/lino9999/BattlePass) by L
 
 * **📜 Dynamic Missions**
     * **5 random daily quests**, picked anew every day (count configurable).
-    * **4 weeks of quests** (`weekly.yml`): a new week opens every 7 days, and old weeks stay open until the season ends.
+    * **4 weeks of quests** (`weekly.yml`): a new week opens every 7 days, and old weeks stay open until the season ends. Each week has 7 quests for everyone and 4 for Premium players (`premium: true`).
     * Killing the same player again counts only after 10 minutes, so quests cannot be farmed on a second account (`missions.same-player-kill-cooldown`).
     * **Mission Types**: Mining, Crafting, Fishing, Farming, Killing Mobs, Playtime, Walking Distance, Dealing/Taking Damage, Trading with Villagers, Enchanting, and more.
     * **Additional Targets**: one mission can accept multiple materials, mobs, or professions (e.g. "mine iron" also counts deepslate iron ore).

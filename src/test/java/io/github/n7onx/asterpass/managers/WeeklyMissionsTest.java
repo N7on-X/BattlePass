@@ -1,5 +1,6 @@
 package io.github.n7onx.asterpass.managers;
 
+import io.github.n7onx.asterpass.models.PlayerData;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
@@ -23,7 +24,7 @@ class WeeklyMissionsTest {
         WeeklyMissions weekly = read("""
                 weeks:
                   1: {quests: {a: {type: KILL_MOB, target: ZOMBIE, amount: 1500, name: "Kill <amount>", xp: 900}}}
-                  2: {quests: {a: {type: play_time}}}
+                  2: {quests: {a: {type: play_time, premium: true}}}
                 """);
         LocalDateTime start = LocalDateTime.of(2026, 1, 1, 18, 30);
 
@@ -36,6 +37,11 @@ class WeeklyMissionsTest {
         assertEquals("Kill 1,500", weekly.weeks().get(0).missions().get(0).name);
         assertEquals("PLAY_TIME", weekly.weeks().get(1).missions().get(0).type);
         assertNotEquals(weekly.weeks().get(0).missions().get(0).progressKey(), weekly.weeks().get(1).missions().get(0).progressKey());
+        PlayerData player = new PlayerData(java.util.UUID.randomUUID());
+        assertTrue(weekly.weeks().get(0).missions().get(0).isAvailableTo(player));
+        assertFalse(weekly.weeks().get(1).missions().get(0).isAvailableTo(player));
+        player.hasPremium = true;
+        assertTrue(weekly.weeks().get(1).missions().get(0).isAvailableTo(player));
         assertTrue(warnings.isEmpty());
     }
 

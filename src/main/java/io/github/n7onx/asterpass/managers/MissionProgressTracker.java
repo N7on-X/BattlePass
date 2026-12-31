@@ -39,7 +39,7 @@ public class MissionProgressTracker {
 
         for (Mission mission : missions) {
             if (!ownsProgress(player, data, revision, stoppingAtEntry)) return;
-            if (!mission.type.equals(type)) continue;
+            if (!mission.type.equals(type) || !mission.isAvailableTo(data)) continue;
 
             boolean matches = false;
             for (String actionTarget : targets) {

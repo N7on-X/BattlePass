@@ -13,7 +13,6 @@ public final class HomeMenu extends Menu {
         GuiManager menus = plugin.getGuiManager();
         Object[] values = playerValues();
 
-        button("profile", null, values);
         button("rewards", () -> click(() -> menus.openBattlePassGUI(player, menus.currentPage(data))), values);
         button("quests", () -> click(() -> menus.openMissionsGUI(player)), values);
         if (plugin.getConfigManager().isShopEnabled()) button("shop", () -> click(() -> menus.openShopGUI(player)), values);

@@ -1,11 +1,12 @@
 # Weekly quests. Week 1 opens on the first day of the season, week 2 a week later, and so on.
 # An open week stays open until the season ends, so players who join late can catch up.
-# Add week 5 and more the same way; add slots for their tabs in menus.yml (week-tab-slots).
+# Add week 5 and more the same way; add slots for them in menus.yml (week-slots).
 #
 #   type                what counts, the same types as in missions.yml
 #   target              the block, item or mob, or ANY. additional-targets count as well
 #   name                <amount> shows the amount
 #   xp                  battle pass XP for finishing the quest
+#   premium             true: only players with Premium can do it
 #
 # Progress is saved under the name of the quest, such as mine-iron. Texts, amounts and XP can change during a
 # season; a renamed quest starts again at 0.
@@ -62,6 +63,36 @@ weeks:
         name: "Kill <amount> Players"
         amount: 5
         xp: 1050
+      # Premium quests
+      premium-collector:
+        premium: true
+        type: BREAK_BLOCK
+        target: STONE
+        additional-targets: [DEEPSLATE, COBBLESTONE]
+        name: "Break <amount> Stone"
+        amount: 1500
+        xp: 500
+      premium-hunter:
+        premium: true
+        type: KILL_MOB
+        target: CREEPER
+        name: "Kill <amount> Creepers"
+        amount: 40
+        xp: 500
+      premium-breeder:
+        premium: true
+        type: BREED_ANIMAL
+        target: ANY
+        name: "Breed <amount> Animals"
+        amount: 30
+        xp: 500
+      premium-fisher:
+        premium: true
+        type: FISH_ITEM
+        target: ANY
+        name: "Catch <amount> Things While Fishing"
+        amount: 50
+        xp: 500
 
   2:
     name: "Deep Underground"
@@ -111,6 +142,37 @@ weeks:
         name: "Deal <amount> Damage to Players"
         amount: 1500
         xp: 1000
+      # Premium quests
+      premium-gem-miner:
+        premium: true
+        type: MINE_BLOCK
+        target: LAPIS_ORE
+        additional-targets: [DEEPSLATE_LAPIS_ORE]
+        name: "Mine <amount> Lapis Ore"
+        amount: 60
+        xp: 500
+      premium-spider-hunter:
+        premium: true
+        type: KILL_MOB
+        target: SPIDER
+        additional-targets: [CAVE_SPIDER]
+        name: "Kill <amount> Spiders"
+        amount: 100
+        xp: 500
+      premium-smelter:
+        premium: true
+        type: SMELT_ITEM
+        target: GOLD_INGOT
+        name: "Smelt <amount> Gold Ingots"
+        amount: 128
+        xp: 500
+      premium-xp-collector:
+        premium: true
+        type: GAIN_XP
+        target: ANY
+        name: "Collect <amount> Experience"
+        amount: 6000
+        xp: 500
 
   3:
     name: "Into the Nether"
@@ -159,6 +221,35 @@ weeks:
         name: "Kill <amount> Players"
         amount: 10
         xp: 1100
+      # Premium quests
+      premium-magma-hunter:
+        premium: true
+        type: KILL_MOB
+        target: MAGMA_CUBE
+        name: "Kill <amount> Magma Cubes"
+        amount: 60
+        xp: 500
+      premium-ghast-hunter:
+        premium: true
+        type: KILL_MOB
+        target: GHAST
+        name: "Kill <amount> Ghasts"
+        amount: 10
+        xp: 500
+      premium-traveler:
+        premium: true
+        type: WALK_DISTANCE
+        target: ANY
+        name: "Travel <amount> Blocks"
+        amount: 40000
+        xp: 500
+      premium-apple-crafter:
+        premium: true
+        type: CRAFT_ITEM
+        target: GOLDEN_APPLE
+        name: "Craft <amount> Golden Apples"
+        amount: 24
+        xp: 500
 
   4:
     name: "Final Stand"
@@ -205,3 +296,32 @@ weeks:
         name: "Kill <amount> Players"
         amount: 15
         xp: 1200
+      # Premium quests
+      premium-duelist:
+        premium: true
+        type: DAMAGE_DEALT
+        target: PLAYER
+        name: "Deal <amount> Damage to Players"
+        amount: 3000
+        xp: 500
+      premium-enchanter:
+        premium: true
+        type: ENCHANT_ITEM
+        target: ANY
+        name: "Enchant <amount> Items"
+        amount: 40
+        xp: 500
+      premium-merchant:
+        premium: true
+        type: TRADE_VILLAGER
+        target: ANY
+        name: "Trade with Villagers <amount> Times"
+        amount: 200
+        xp: 500
+      premium-demolisher:
+        premium: true
+        type: CRAFT_ITEM
+        target: TNT
+        name: "Craft <amount> TNT"
+        amount: 64
+        xp: 500

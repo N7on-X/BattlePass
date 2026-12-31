@@ -284,7 +284,7 @@ public class AsterPass extends JavaPlugin {
                             case PREMIUM -> guiManager.openPremiumMenu(player, false);
                             case BATTLE_PASS -> guiManager.openBattlePassGUI(player, context.page());
                             case LEADERBOARD -> guiManager.openLeaderboardGUI(player);
-                            case MISSIONS -> guiManager.openMissionsGUI(player, context.page() - 1);
+                            case MISSIONS -> guiManager.openMissionsGUI(player, context.page() - 2);
                             case SHOP -> guiManager.openShopGUI(player);
                             default -> { }
                         }

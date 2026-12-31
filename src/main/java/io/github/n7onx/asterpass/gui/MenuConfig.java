@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.IntStream;
 
 /** Reads menus.yml: the slots, icons and texts of the player menus. Missing entries use the packaged ones. */
 public final class MenuConfig {
@@ -66,7 +67,14 @@ public final class MenuConfig {
     }
 
     List<Integer> slots(String path) {
+        if ("ALL".equalsIgnoreCase(config.getString(path))) {
+            return IntStream.range(0, size(path.substring(0, path.lastIndexOf('.')))).boxed().toList();
+        }
         return config.getIntegerList(path);
+    }
+
+    public int tiersPerPage() {
+        return Math.max(1, slots("rewards.tier-slots").size());
     }
 
     Set<String> keys(String path) {
@@ -103,7 +111,7 @@ public final class MenuConfig {
 
     /** The icon for a quest type, such as an iron pickaxe for mining. */
     ItemStack questIcon(String type) {
-        String path = "quests.icons." + type;
+        String path = "quest.icons." + type;
         return new ItemStack(material(path, config.getString(path, "PAPER")));
     }
 

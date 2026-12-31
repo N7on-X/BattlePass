@@ -36,23 +36,29 @@ public class GuiManager {
 
     /** The page of the reward track that shows the tier a player has reached. */
     public int currentPage(PlayerData data) {
-        return Pagination.clampPage((data.level - 1) / 9 + 1, rewardManager.getMaxLevel(), 9);
+        return Pagination.clampPage((data.level - 1) / tiersPerPage() + 1, rewardManager.getMaxLevel(), tiersPerPage());
+    }
+
+    /** As many as menus.yml has slots for. */
+    private int tiersPerPage() {
+        return plugin.getMenuConfig().tiersPerPage();
     }
 
     public void openBattlePassGUI(Player player, int page) {
         if (!isPlayerDataReady(player)) return;
-        int shown = Pagination.clampPage(page, rewardManager.getMaxLevel(), 9);
+        int shown = Pagination.clampPage(page, rewardManager.getMaxLevel(), tiersPerPage());
         new RewardsMenu(plugin, player, shown).open();
         currentPages.put(player.getEntityId(), shown);
     }
 
     public void openMissionsGUI(Player player) {
-        openMissionsGUI(player, 0);
+        if (isPlayerDataReady(player)) new QuestSelectorMenu(plugin, player).open();
     }
 
-    /** Tab 0 shows the daily quests, tab 1 those of week 1, and so on. */
-    public void openMissionsGUI(Player player, int tab) {
-        if (isPlayerDataReady(player)) new QuestsMenu(plugin, player, tab).open();
+    /** Week 0 shows the daily quests. A week that is not open, such as after a new season, leads to the selector. */
+    public void openMissionsGUI(Player player, int week) {
+        if (week < 0 || week > missionManager.getUnlockedWeeks()) openMissionsGUI(player);
+        else if (isPlayerDataReady(player)) new QuestsMenu(plugin, player, week).open();
     }
 
     public void openLeaderboardGUI(Player player) {

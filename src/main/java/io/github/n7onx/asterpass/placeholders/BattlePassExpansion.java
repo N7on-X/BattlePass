@@ -121,7 +121,7 @@ public class BattlePassExpansion extends PlaceholderExpansion {
     private String weeklyProgress(PlayerData data) {
         MissionManager missions = plugin.getMissionManager();
         List<WeeklyMission> open = missions.getWeeks().subList(0, missions.getUnlockedWeeks()).stream()
-                .flatMap(week -> week.missions().stream()).toList();
+                .flatMap(week -> week.missions().stream()).filter(mission -> mission.isAvailableTo(data)).toList();
         return missions.getCompletedMissionsCount(data, open) + "/" + open.size();
     }
 

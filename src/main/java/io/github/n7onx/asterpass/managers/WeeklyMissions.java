@@ -55,7 +55,7 @@ public final class WeeklyMissions {
             int amount = Math.max(1, quest.getInt("amount", 1));
             String name = quest.getString("name", type.replace('_', ' ') + " <amount>").replace("<amount>", String.format(Locale.ROOT, "%,d", amount));
             missions.add(new WeeklyMission(number, id, name, type, quest.getString("target", "ANY"),
-                    quest.getStringList("additional-targets"), amount, Math.max(0, quest.getInt("xp", 0))));
+                    quest.getStringList("additional-targets"), amount, Math.max(0, quest.getInt("xp", 0)), quest.getBoolean("premium")));
         }
         return List.copyOf(missions);
     }

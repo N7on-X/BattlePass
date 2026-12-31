@@ -33,6 +33,11 @@ public class Mission {
         return data.missionProgress;
     }
 
+    /** Quests of the Premium pass count only for its owners. */
+    public boolean isAvailableTo(PlayerData data) {
+        return true;
+    }
+
     public int progress(PlayerData data) {
         return Math.max(0, progressMap(data).getOrDefault(progressKey(), 0));
     }

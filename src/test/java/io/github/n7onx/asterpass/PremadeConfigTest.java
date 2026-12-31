@@ -60,7 +60,8 @@ class PremadeConfigTest {
         List<WeeklyMissions.Week> weeks = WeeklyMissions.read(load("weekly.yml"), warning -> fail(warning)).weeks();
         assertEquals(4, weeks.size());
         for (WeeklyMissions.Week week : weeks) {
-            assertEquals(7, week.missions().size());
+            assertEquals(7, week.missions().stream().filter(mission -> !mission.premium).count());
+            assertEquals(4, week.missions().stream().filter(mission -> mission.premium).count());
             for (Mission mission : week.missions()) {
                 checkTarget(mission.type, mission.target);
                 mission.additionalTargets.forEach(target -> checkTarget(mission.type, target));
@@ -83,15 +84,14 @@ class PremadeConfigTest {
     @Test
     void menusHaveValidMaterialsAndNoOverlappingButtons() throws Exception {
         YamlConfiguration menus = load("menus.yml");
-        for (String menu : List.of("home", "rewards", "quests", "premium", "shop", "leaderboard")) {
+        for (String menu : List.of("home", "rewards", "quest-selector", "daily-quests", "week-quests", "premium", "shop", "leaderboard")) {
             int size = menus.getInt(menu + ".rows") * 9;
-            Set<Integer> frame = new HashSet<>(menus.getIntegerList(menu + ".frame"));
-            assertTrue(frame.stream().allMatch(slot -> slot >= 0 && slot < size), menu);
+            assertEquals("ALL", menus.getString(menu + ".frame"));
             Set<Integer> content = new HashSet<>();
             for (String key : menus.getConfigurationSection(menu).getKeys(false)) {
                 if (key.endsWith("-slots")) {
                     for (int slot : menus.getIntegerList(menu + "." + key)) {
-                        assertTrue(slot < size && content.add(slot) && !frame.contains(slot), menu + "." + key + " " + slot);
+                        assertTrue(slot < size && content.add(slot), menu + "." + key + " " + slot);
                     }
                 }
             }
@@ -105,7 +105,7 @@ class PremadeConfigTest {
         assertNotEquals(menus.getInt("premium.buy.slot"), menus.getInt("premium.confirm.slot"), "a double click must not buy");
         ConfigurationSection shop = load("shop.yml").getConfigurationSection("shop-items");
         for (String key : shop.getKeys(false)) {
-            assertFalse(menus.getIntegerList("shop.frame").contains(shop.getInt(key + ".slot")), key);
+            assertFalse(Set.of(menus.getInt("shop.balance.slot"), menus.getInt("shop.back.slot")).contains(shop.getInt(key + ".slot")), key);
         }
     }
 }

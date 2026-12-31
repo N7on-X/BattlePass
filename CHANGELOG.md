@@ -4,9 +4,9 @@
 
 - Forked from BattlePass 8.6.2 and renamed: plugin, folder, permissions (`asterpass.*`) and placeholders (`%asterpass_...%`). The command is `/apass`; `/bp` and `/battlepass` still work.
 - Servers now download new releases from GitHub and install them at their next restart.
-- Weekly quests: four ready-made weeks in `weekly.yml`. A week opens every 7 days and stays open until the season ends.
+- Weekly quests: four ready-made weeks in `weekly.yml`. A week opens every 7 days and stays open until the season ends. Each week has seven quests for everyone and four for Premium players.
 - Ready-made setup for survival and lifesteal servers: 28-day seasons, 50 Free and Premium tiers, five random daily quests a day, and new PvP quests. `experience.max-level` sets the last tier.
-- New menus with a home page, quest tabs, a reward track that shows the real items, "Claim everything" and a Premium page. `menus.yml` replaces the `gui` section of `config.yml` and the menu texts of `messages.yml`.
+- New menus with a home page, a quest selector, a reward track, "Claim all" and a Premium page. `menus.yml` replaces the `gui` section of `config.yml` and the menu texts of `messages.yml`.
 - Premium can be bought with in-game money through Vault. `/apass addpremium` and `/apass removepremium` now work for offline players.
 - Reward shortcuts (`@money`, `@key`, `@tag`, `@rank` or your own): crate and tag commands are set once in `config.yml`. A tier whose command is missing can no longer be claimed by accident and lost.
 - Killing the same player again counts for quests only after `missions.same-player-kill-cooldown` minutes.
